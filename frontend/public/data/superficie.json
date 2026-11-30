@@ -1,0 +1,239 @@
+[
+  {
+    "anio": 2015,
+    "esPrediccion": false,
+    "esEjemplo": false,
+    "acuicultura_ha": {
+      "puna": 26160.9,
+      "naranjal": 7522.0,
+      "yaguachi": 899.4,
+      "duran": 1501.5,
+      "total": 53401.6
+    },
+    "todasClases": {
+      "1": 95204.8,
+      "2": 702.2,
+      "3": 53401.6,
+      "4": 25194.7,
+      "5": 82311.9,
+      "6": 216455.2,
+      "7": 18024.6
+    }
+  },
+  {
+    "anio": 2016,
+    "esPrediccion": false,
+    "esEjemplo": false,
+    "acuicultura_ha": {
+      "puna": 26852.1,
+      "naranjal": 7712.2,
+      "yaguachi": 1314.2,
+      "duran": 1546.7,
+      "total": 55408.8
+    },
+    "todasClases": {
+      "1": 94433.6,
+      "2": 655.6,
+      "3": 55408.8,
+      "4": 25120.5,
+      "5": 83370.3,
+      "6": 215889.0,
+      "7": 16417.1
+    }
+  },
+  {
+    "anio": 2017,
+    "esPrediccion": false,
+    "esEjemplo": false,
+    "acuicultura_ha": {
+      "puna": 27732.7,
+      "naranjal": 7969.8,
+      "yaguachi": 2071.9,
+      "duran": 1675.1,
+      "total": 58476.4
+    },
+    "todasClases": {
+      "1": 94239.4,
+      "2": 765.0,
+      "3": 58476.4,
+      "4": 25285.1,
+      "5": 83082.5,
+      "6": 212424.7,
+      "7": 17021.8
+    }
+  },
+  {
+    "anio": 2018,
+    "esPrediccion": false,
+    "esEjemplo": false,
+    "acuicultura_ha": {
+      "puna": 27808.9,
+      "naranjal": 7890.9,
+      "yaguachi": 2902.8,
+      "duran": 1711.7,
+      "total": 60092.8
+    },
+    "todasClases": {
+      "1": 95221.1,
+      "2": 812.9,
+      "3": 60092.8,
+      "4": 25046.8,
+      "5": 83221.1,
+      "6": 208480.5,
+      "7": 18419.8
+    }
+  },
+  {
+    "anio": 2019,
+    "esPrediccion": false,
+    "esEjemplo": false,
+    "acuicultura_ha": {
+      "puna": 27928.4,
+      "naranjal": 7998.8,
+      "yaguachi": 4078.0,
+      "duran": 1745.9,
+      "total": 62550.9
+    },
+    "todasClases": {
+      "1": 95383.7,
+      "2": 694.2,
+      "3": 62550.9,
+      "4": 25022.7,
+      "5": 83230.4,
+      "6": 206262.4,
+      "7": 18150.7
+    }
+  },
+  {
+    "anio": 2020,
+    "esPrediccion": false,
+    "esEjemplo": false,
+    "acuicultura_ha": {
+      "puna": 28389.1,
+      "naranjal": 8283.0,
+      "yaguachi": 5658.0,
+      "duran": 2660.3,
+      "total": 66825.1
+    },
+    "todasClases": {
+      "1": 95652.1,
+      "2": 867.5,
+      "3": 66825.1,
+      "4": 24964.7,
+      "5": 83199.7,
+      "6": 201556.2,
+      "7": 18229.6
+    }
+  },
+  {
+    "anio": 2021,
+    "esPrediccion": false,
+    "esEjemplo": false,
+    "acuicultura_ha": {
+      "puna": 28414.4,
+      "naranjal": 8390.9,
+      "yaguachi": 6230.7,
+      "duran": 2918.5,
+      "total": 68730.2
+    },
+    "todasClases": {
+      "1": 94893.7,
+      "2": 754.0,
+      "3": 68730.2,
+      "4": 24869.4,
+      "5": 83038.6,
+      "6": 200197.1,
+      "7": 18811.9
+    }
+  },
+  {
+    "anio": 2022,
+    "esPrediccion": false,
+    "esEjemplo": false,
+    "acuicultura_ha": {
+      "puna": 28287.4,
+      "naranjal": 8459.2,
+      "yaguachi": 6809.3,
+      "duran": 3110.7,
+      "total": 69835.0
+    },
+    "todasClases": {
+      "1": 93216.6,
+      "2": 778.7,
+      "3": 69835.0,
+      "4": 24780.6,
+      "5": 83439.2,
+      "6": 199248.1,
+      "7": 19996.7
+    }
+  },
+  {
+    "anio": 2023,
+    "esPrediccion": false,
+    "esEjemplo": false,
+    "acuicultura_ha": {
+      "puna": 27736.4,
+      "naranjal": 8119.8,
+      "yaguachi": 7070.0,
+      "duran": 3354.3,
+      "total": 69318.2
+    },
+    "todasClases": {
+      "1": 92378.5,
+      "2": 643.8,
+      "3": 69318.2,
+      "4": 24791.2,
+      "5": 83159.3,
+      "6": 199326.5,
+      "7": 21677.5
+    }
+  },
+  {
+    "anio": 2024,
+    "esPrediccion": false,
+    "esEjemplo": false,
+    "acuicultura_ha": {
+      "puna": 24346.2,
+      "naranjal": 6427.6,
+      "yaguachi": 6569.0,
+      "duran": 3244.7,
+      "total": 63212.0
+    },
+    "todasClases": {
+      "1": 91424.3,
+      "2": 553.0,
+      "3": 63212.0,
+      "4": 24737.3,
+      "5": 83196.5,
+      "6": 198508.7,
+      "7": 29663.2
+    }
+  },
+  {
+    "anio": 2025,
+    "esPrediccion": false,
+    "esEjemplo": true,
+    "acuicultura_ha": {
+      "puna": 23383.3,
+      "naranjal": 6173.4,
+      "yaguachi": 6309.2,
+      "duran": 3116.4,
+      "total": 60712.0
+    },
+    "todasClases": {}
+  },
+  {
+    "anio": 2026,
+    "esPrediccion": true,
+    "esEjemplo": true,
+    "acuicultura_ha": {
+      "puna": 22706.3,
+      "naranjal": 6000.3,
+      "yaguachi": 6049.4,
+      "duran": 2988.1,
+      "total": 59412.0
+    },
+    "todasClases": {},
+    "nota": "Ganancia predicha: 1200 ha (candidatos de mayor probabilidad). Perdida estimada: 2500 ha (tendencia historica, no modelada)."
+  }
+]

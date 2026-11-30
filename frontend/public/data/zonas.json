@@ -1,0 +1,113 @@
+[
+  {
+    "id": "puna",
+    "nombre": "Puna",
+    "tipo": "parroquia",
+    "canton": "Guayaquil",
+    "enAreaEstudio": true,
+    "limitesAproximados": true,
+    "centroide": [
+      -2.7,
+      -79.95
+    ],
+    "bbox": [
+      [
+        -2.85,
+        -80.15
+      ],
+      [
+        -2.45,
+        -79.65
+      ]
+    ]
+  },
+  {
+    "id": "naranjal",
+    "nombre": "Naranjal",
+    "tipo": "canton",
+    "canton": "Naranjal",
+    "enAreaEstudio": true,
+    "limitesAproximados": true,
+    "centroide": [
+      -2.62,
+      -79.6
+    ],
+    "bbox": [
+      [
+        -2.8,
+        -79.75
+      ],
+      [
+        -2.45,
+        -79.42
+      ]
+    ]
+  },
+  {
+    "id": "yaguachi",
+    "nombre": "Yaguachi",
+    "tipo": "canton",
+    "canton": "Yaguachi",
+    "enAreaEstudio": true,
+    "limitesAproximados": true,
+    "centroide": [
+      -2.2,
+      -79.68
+    ],
+    "bbox": [
+      [
+        -2.35,
+        -79.8
+      ],
+      [
+        -2.07,
+        -79.55
+      ]
+    ]
+  },
+  {
+    "id": "duran",
+    "nombre": "Duran",
+    "tipo": "canton",
+    "canton": "Duran",
+    "enAreaEstudio": true,
+    "limitesAproximados": true,
+    "centroide": [
+      -2.17,
+      -79.87
+    ],
+    "bbox": [
+      [
+        -2.28,
+        -79.98
+      ],
+      [
+        -2.09,
+        -79.78
+      ]
+    ]
+  },
+  {
+    "id": "playas",
+    "nombre": "Playas",
+    "tipo": "canton",
+    "canton": "Playas",
+    "enAreaEstudio": false,
+    "limitesAproximados": true,
+    "centroide": [
+      -2.63,
+      -80.4
+    ],
+    "bbox": [
+      [
+        -2.72,
+        -80.52
+      ],
+      [
+        -2.52,
+        -80.25
+      ]
+    ],
+    "motivoFueraDeArea": "Esta zona esta fuera del area de estudio del proyecto."
+  }
+]
