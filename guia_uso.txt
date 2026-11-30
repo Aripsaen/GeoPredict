@@ -1,0 +1,66 @@
+Instalación de GeoPredict en Windows
+
+1. Instalar
+Python 3.12
+Node.js LTS
+
+2. Backend
+Abrir Git Bash y entrar a la carpeta backend:
+
+cd "RUTA_DEL_PROYECTO/backend"
+
+Ejemplo:
+cd "C:/Users/TU_USUARIO/Desktop/Proyecto Inteligencia Artificial/backend"
+
+Crear el entorno:
+python -m venv .venv
+
+Activarlo:
+source .venv/Scripts/activate
+
+Instalar las dependencias:
+pip install -r requirements.txt
+
+Iniciar el backend:
+uvicorn main:app --reload
+
+Debe aparecer:
+Uvicorn running on http://127.0.0.1:8000
+
+NO cierres esta terminal.
+
+
+3. Frontend
+Abrir otra terminal de Git Bash.
+
+Entrar al frontend:
+cd "RUTA_DEL_PROYECTO/frontend"
+
+Instalar las dependencias:
+npm install
+
+Iniciar React:
+npm run dev
+
+Vite mostrará algo como:
+Local: http://localhost:5173/
+Abrir esa dirección en el navegador.
+Si muestra 5174 en vez de 5173, abrir la que indique Vite.
+
+4. Ejecutar GeoPredict
+En la página:
+Seleccionar los 10 archivos LULC:
+2015_recl.tif
+2016_recl.tif
+...
+2024_recl.tif
+
+Seleccionar:
+driver_factors.tif
+areas_protegidas_guayas.tif
+
+Pulsar Validar datos.
+Pulsar Iniciar análisis.
+Esperar a que termine.
+
+¡ El análisis puede tardar varios minutos. No cerrar el navegador ni las dos terminales mientras está ejecutándose!

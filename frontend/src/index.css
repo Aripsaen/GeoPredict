@@ -1,0 +1,119 @@
+:root {
+  --primary: #063b66;
+  --primary-light: #0c5b91;
+  --teal: #087f83;
+  --purple: #7b4ab7;
+  --gold: #d9a441;
+
+  --text: #173b53;
+  --text-light: #71828d;
+
+  --bg: #eef4f7;
+  --white: #ffffff;
+  --border: #d3e0e7;
+
+  font-family: Arial, Helvetica, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ============================================================
+   RESET GENERAL
+============================================================ */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-width: 100%;
+  min-height: 100%;
+}
+
+html {
+  background: var(--bg);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+#root {
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  border: none;
+  text-align: left;
+  background: var(--bg);
+}
+
+/* ============================================================
+   TIPOGRAFÍA
+============================================================ */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  color: var(--text);
+}
+
+p {
+  margin: 0;
+}
+
+/* ============================================================
+   SCROLLBAR
+============================================================ */
+
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #b8cbd4;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #8faab7;
+}
+
+/* ============================================================
+   SELECCIÓN DE TEXTO
+============================================================ */
+
+::selection {
+  background: rgba(8, 127, 131, 0.2);
+  color: var(--primary);
+}
+
+/* ============================================================
+   RESPONSIVE
+============================================================ */
+
+@media (max-width: 768px) {
+  body {
+    overflow-x: hidden;
+  }
+}

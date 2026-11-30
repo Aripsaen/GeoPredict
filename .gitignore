@@ -1,0 +1,28 @@
+# Dependencias y builds
+node_modules/
+dist/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
+# Datos pesados (rasters, arrays)
+backend/data/
+*.tif
+*.tiff
+*.npy
+*.npz
+
+# Outputs de runtime (uploads y resultados de sesion)
+backend/uploads/
+backend/resultados/
+
+# Sistema
+.DS_Store
+Thumbs.db
