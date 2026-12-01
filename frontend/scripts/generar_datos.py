@@ -1,12 +1,14 @@
 # -*- coding: utf-8 -*-
 #!/usr/bin/env python3
 """
-GeoPredict - Script de generacion de datos estaticos para el prototipo.
-Ejecutar desde la raiz del repositorio:
-    python frontend/scripts/generar_datos.py
+GeoPredict — Script de generación de datos estáticos para el prototipo.
+Ejecutar desde la raíz del repositorio:
+    python -X utf8 frontend/scripts/generar_datos.py
 
-Para regenerar con la Temporal U-Net, reemplazar RASTERS_DIR y el valor
-TARGET_GANANCIA_HA por los outputs del modelo nuevo. [TEMPORAL-UNET]
+Dependencias externas (ignoradas por Git):
+  · backend/data/cortados/reclasificado_real/  — rásteres de cobertura por año
+  · backend/data/Areas Protegidas/areas_protegidas_guayas.gpkg  — áreas protegidas
+  · backend/data/limites/gadm41_ECU.gpkg        — límites GADM nivel 2 y 3
 """
 
 import csv
@@ -19,11 +21,13 @@ import rasterio
 from PIL import Image
 from rasterio.features import rasterize
 from scipy import ndimage
+from shapely.geometry import box as shapely_box
 
-# Rutas
+# ── Rutas ─────────────────────────────────────────────────────────────────────
 ROOT        = Path(__file__).parents[2]
-RASTERS_DIR = ROOT / "backend/data/cortados/reclasificado_real"  # [TEMPORAL-UNET]
+RASTERS_DIR = ROOT / "backend/data/cortados/reclasificado_real"
 PROT_GPKG   = ROOT / "backend/data/Areas Protegidas/areas_protegidas_guayas.gpkg"
+GADM_GPKG   = ROOT / "backend/data/limites/gadm41_ECU.gpkg"
 AREAS_CSV   = RASTERS_DIR / "areas_por_clase.csv"
 
 OUT_PUBLIC  = ROOT / "frontend/public"
@@ -33,25 +37,17 @@ OUT_DATA    = OUT_PUBLIC / "data"
 for d in [OUT_CAPAS, OUT_DATA]:
     d.mkdir(parents=True, exist_ok=True)
 
-# Parametros
+# ── Parámetros ─────────────────────────────────────────────────────────────────
 YEARS      = list(range(2015, 2025))
-SCALE      = 4          # Factor de reduccion PNG (dividir 4)
-GRID_SCALE = 10         # Paso de la grilla de consulta (~300 m a 30 m/px)
-PIX_HA     = 0.089345   # Hectareas por pixel (mismo valor que el notebook)
+SCALE      = 4          # Factor de reducción PNG (÷4; pred/manglar usan max-pooling)
+GRID_SCALE = 10         # Paso de la grilla de consulta (~300 m a ~30 m/px)
+PIX_HA     = 0.089345   # Hectáreas por píxel (mismo valor que el notebook)
 
-# Prediccion: hectareas de ganancia (solo candidatos de mayor probabilidad)
-# [TEMPORAL-UNET] Reemplazar por la salida real del modelo
+# Predicción 2026: hectáreas de ganancia (solo candidatos de mayor probabilidad)
 TARGET_GANANCIA_HA = 1200.0
-PERDIDA_EST_HA     = 2500.0  # Perdida estimada por tendencia; no modelada
+PERDIDA_EST_HA     = 2500.0  # Pérdida estimada por tendencia; no modelada espacialmente
 
-# Zonas del area de estudio (bboxes en [latS, lonW], [latN, lonE])
-ZONAS_DEF = [
-    {"id": "puna",     "bbox": [[-2.85, -80.15], [-2.45, -79.65]]},
-    {"id": "naranjal", "bbox": [[-2.80, -79.75], [-2.45, -79.42]]},
-    {"id": "yaguachi", "bbox": [[-2.35, -79.80], [-2.07, -79.55]]},
-    {"id": "duran",    "bbox": [[-2.28, -79.98], [-2.09, -79.78]]},
-]
-
+# ── Paleta y constantes ────────────────────────────────────────────────────────
 PALETTE = {
     1: (27,  122,  61),
     2: (143, 191,  90),
@@ -63,13 +59,34 @@ PALETTE = {
 }
 PURPLE = (124, 63, 160)
 
+# Claves de clase para conversiones
 CLAVE = {
     1: "bosque", 2: "formacionNatural",
     4: "agua",   5: "manglar",
     6: "agricultura", 7: "sinVegetacion",
 }
 
+# Zonas del área de estudio con consulta GADM
+ZONAS_DEF = [
+    {"id": "puna",     "nombre": "Puná",     "tipo": "parroquia",
+     "canton_nombre": "Guayaquil",
+     "gadm_layer": 3, "gadm_field": "NAME_3", "gadm_value": "Puna"},
+    {"id": "naranjal", "nombre": "Naranjal", "tipo": "cantón",
+     "canton_nombre": "Naranjal",
+     "gadm_layer": 2, "gadm_field": "NAME_2", "gadm_value": "Naranjal"},
+    {"id": "yaguachi", "nombre": "Yaguachi", "tipo": "cantón",
+     "canton_nombre": "San Jacinto de Yaguachi",
+     "gadm_layer": 2, "gadm_field": "NAME_2", "gadm_value": "San Jacinto de Yaguachi"},
+    {"id": "duran",    "nombre": "Durán",    "tipo": "cantón",
+     "canton_nombre": "Durán",
+     "gadm_layer": 2, "gadm_field": "NAME_2", "gadm_value": "Durán"},
+]
 
+# Código entero por zona para la grilla (0 = sin zona asignada)
+ZONE_CODES = {z["id"]: i + 1 for i, z in enumerate(ZONAS_DEF)}  # puna=1 … duran=4
+
+
+# ── Funciones auxiliares ───────────────────────────────────────────────────────
 def dist_to_prob(dist_m):
     if dist_m == 0:    return 0.862
     if dist_m <= 60:   return 0.506
@@ -100,51 +117,42 @@ def save_png(rgba, path):
     print(f"  -> {path.name}  ({rgba.shape[1]}x{rgba.shape[0]} px, {kb} KB)")
 
 
-def zone_pixel_bounds(bbox, transform, shape):
-    """
-    Convierte un bbox [[latS, lonW], [latN, lonE]] a indices de fila/columna
-    del raster usando la transformacion afin de rasterio.
-    Devuelve (row_min, row_max, col_min, col_max).
-    """
-    lat_s, lon_w = bbox[0]
-    lat_n, lon_e = bbox[1]
-    col_w, row_n = ~transform * (lon_w, lat_n)
-    col_e, row_s = ~transform * (lon_e, lat_s)
-    r_min = max(0, int(row_n))
-    r_max = min(shape[0], int(row_s) + 1)
-    c_min = max(0, int(col_w))
-    c_max = min(shape[1], int(col_e) + 1)
-    return r_min, r_max, c_min, c_max
+def maxpool_bool(arr, scale):
+    """Max-pool booleano: OR sobre bloques scale×scale (preserva píxeles aislados)."""
+    h, w = arr.shape
+    h2 = h // scale
+    w2 = w // scale
+    cropped = arr[:h2 * scale, :w2 * scale]
+    return cropped.reshape(h2, scale, w2, scale).any(axis=(1, 3))
 
 
-# 0. Leer raster de referencia (2024)
-print("Leyendo raster de referencia (2024)...")
+# ── 0. Ráster de referencia (2024) ────────────────────────────────────────────
+print("Leyendo ráster de referencia (2024)...")
 with rasterio.open(RASTERS_DIR / "2024_recl.tif") as src:
     data_2024      = src.read(1)
     main_bounds    = src.bounds
     main_transform = src.transform
     main_shape     = src.shape
-print(f"  Tamano: {main_shape}, bounds: {[round(x, 4) for x in main_bounds]}")
 
-# Calcular limites de pixel por zona (una sola vez, mismo transform para todos los anos)
-zone_px_bounds = {
-    z["id"]: zone_pixel_bounds(z["bbox"], main_transform, main_shape)
-    for z in ZONAS_DEF
-}
+raster_box = shapely_box(
+    main_bounds.left, main_bounds.bottom,
+    main_bounds.right, main_bounds.top,
+)
+print(f"  Tamaño: {main_shape}, bounds: {[round(x, 4) for x in main_bounds]}")
 
 
-# 1. Rasterizar areas protegidas al grid de cobertura
-print("\nRasterizando areas protegidas (gpkg -> grid de cobertura)...")
-gdf = gpd.read_file(str(PROT_GPKG)).to_crs("EPSG:4326")
-prot_shapes  = [(geom, 1) for geom in gdf.geometry if geom is not None]
-prot_raster  = rasterize(
+# ── 1. Rasterizar áreas protegidas ────────────────────────────────────────────
+print("\nRasterizando áreas protegidas (gpkg -> grilla de cobertura)...")
+gdf_prot    = gpd.read_file(str(PROT_GPKG)).to_crs("EPSG:4326")
+prot_shapes = [(geom, 1) for geom in gdf_prot.geometry if geom is not None]
+prot_raster = rasterize(
     prot_shapes, out_shape=main_shape,
     transform=main_transform, fill=0, dtype="uint8", all_touched=False,
 )
-print(f"  Pixeles protegidos: {int(np.sum(prot_raster)):,}")
+print(f"  Píxeles protegidos: {int(np.sum(prot_raster)):,}")
 
 
-# 2. Leer hectareas de acuicultura totales desde el CSV
+# ── 2. Leer hectáreas totales desde el CSV ─────────────────────────────────────
 areas_por_anio = {}
 with open(AREAS_CSV, newline="") as f:
     for row in csv.DictReader(f):
@@ -154,24 +162,67 @@ with open(AREAS_CSV, newline="") as f:
         areas_por_anio.setdefault(yr, {})[cls] = ha
 
 
-# 3. Distancias desde cada pixel a la clase mas cercana (raster 2024)
-print("\nCalculando distancias (scipy.ndimage)...")
-aqua_mask    = data_2024 == 3
-manglar_mask = data_2024 == 5
-nodata_mask  = data_2024 == 255
+# ── 3. Cargar GADM y rasterizar zonas ─────────────────────────────────────────
+print("\nCargando límites GADM y rasterizando zonas...")
+if not GADM_GPKG.exists():
+    raise FileNotFoundError(
+        f"No se encontró el GADM: {GADM_GPKG}\n"
+        "Coloca gadm41_ECU.gpkg en backend/data/limites/"
+    )
 
-dist_acuic_m  = ndimage.distance_transform_edt(~aqua_mask)   * 29.98
+gdf_cache = {}
+for z in ZONAS_DEF:
+    lvl = z["gadm_layer"]
+    if lvl not in gdf_cache:
+        gdf_cache[lvl] = gpd.read_file(str(GADM_GPKG), layer=lvl).to_crs("EPSG:4326")
+
+zone_polys = {}
+zone_masks = {}
+
+for z in ZONAS_DEF:
+    gdf = gdf_cache[z["gadm_layer"]]
+    rows = gdf[gdf[z["gadm_field"]] == z["gadm_value"]]
+    if rows.empty:
+        raise ValueError(
+            f"No se encontró '{z['gadm_value']}' en campo '{z['gadm_field']}'"
+        )
+    poly = rows.geometry.union_all()
+    geom = poly.intersection(raster_box)
+    mask = rasterize(
+        [(geom, 1)], out_shape=main_shape,
+        transform=main_transform, fill=0, dtype="uint8", all_touched=False,
+    ).astype(bool)
+
+    zone_polys[z["id"]] = poly
+    zone_masks[z["id"]] = mask
+
+    pct_aqua = int(np.sum((data_2024 == 3) & mask)) * PIX_HA
+    print(f"  {z['id']}: {mask.sum():,} px de zona · {pct_aqua:,.0f} ha de acuicultura 2024")
+
+# Grilla de códigos de zona (0 = sin zona)
+zone_id_grid = np.zeros(main_shape, dtype=np.uint8)
+for z in ZONAS_DEF:
+    zone_id_grid[zone_masks[z["id"]]] = ZONE_CODES[z["id"]]
+
+
+# ── 4. Distancias desde cada píxel a clases más cercanas (ráster 2024) ────────
+print("\nCalculando distancias (scipy.ndimage)...")
+aqua_mask     = data_2024 == 3
+manglar_mask  = data_2024 == 5
+nodata_mask   = data_2024 == 255
+
+dist_acuic_m   = ndimage.distance_transform_edt(~aqua_mask)   * 29.98
 dist_manglar_m = ndimage.distance_transform_edt(~manglar_mask) * 29.98
-dist_prot_m   = ndimage.distance_transform_edt(~prot_raster.astype(bool)) * 29.98
+dist_prot_m    = ndimage.distance_transform_edt(~prot_raster.astype(bool)) * 29.98
 print(f"  Dist. media a acuicultura: {dist_acuic_m[~aqua_mask & ~nodata_mask].mean():.0f} m")
 print(f"  Dist. media a manglar:     {dist_manglar_m[~manglar_mask & ~nodata_mask].mean():.0f} m")
 
 
-# 4. PNGs de cobertura + superficies por zona en un solo recorrido
-print("\nGenerando PNGs de cobertura y superficies por zona...")
+# ── 5. PNGs de cobertura + superficies y conversiones por zona ─────────────────
+print("\nGenerando PNGs de cobertura, superficies y conversiones por zona...")
 
 bounds_meta   = {}
-zone_surfaces = {}  # {year: {zone_id: ha, "total": ha}}
+zone_surfaces = {}   # {year: {zone_id: ha, "total": ha}}
 prev_data     = None
 prev_year     = None
 conversiones_data = []
@@ -181,7 +232,7 @@ for year in YEARS:
         curr   = src.read(1)
         bounds = src.bounds
 
-    # PNG
+    # PNG de cobertura (submuestreo simple — clases son espacialmente coherentes)
     small = curr[::SCALE, ::SCALE]
     rgba  = raster_to_rgba(small, PALETTE)
     save_png(rgba, OUT_CAPAS / f"{year}_cobertura.png")
@@ -191,11 +242,10 @@ for year in YEARS:
         "esPrediccion": False, "esEjemplo": False,
     }
 
-    # Superficie de acuicultura por zona (conteo de pixeles)
+    # Superficie de acuicultura por zona (máscaras GADM reales)
     zone_ha = {}
     for z in ZONAS_DEF:
-        r0, r1, c0, c1 = zone_px_bounds[z["id"]]
-        n = int(np.sum(curr[r0:r1, c0:c1] == 3))
+        n = int(np.sum((curr == 3) & zone_masks[z["id"]]))
         zone_ha[z["id"]] = round(n * PIX_HA, 1)
     zone_ha["total"] = round(areas_por_anio[year].get(3, 0), 1)
     zone_surfaces[year] = zone_ha
@@ -212,15 +262,13 @@ for year in YEARS:
         total_gan = round(sum(clases_ha.values()), 1)
         total_per = round(int(np.sum(lost_aqua)) * PIX_HA, 1)
 
-        # Conversiones por zona: conteo de pixeles dentro del bbox
+        # Conversiones por zona usando máscaras GADM
         zonas_conv = {}
         for z in ZONAS_DEF:
-            r0, r1, c0, c1 = zone_px_bounds[z["id"]]
-            new_z = new_aqua[r0:r1, c0:c1]
-            prev_z = prev_data[r0:r1, c0:c1]
+            new_z = new_aqua & zone_masks[z["id"]]
             cls_z = {}
             for code, clave in CLAVE.items():
-                cls_z[clave] = round(int(np.sum(new_z & (prev_z == code))) * PIX_HA, 1)
+                cls_z[clave] = round(int(np.sum(new_z & (prev_data == code))) * PIX_HA, 1)
             cls_z["total"] = round(sum(cls_z.values()), 1)
             zonas_conv[z["id"]] = cls_z
 
@@ -238,47 +286,54 @@ for year in YEARS:
     prev_year = year
 
 
-# 5. PNG de manglar
-print("\nGenerando PNG de manglar...")
-small_mg = data_2024[::SCALE, ::SCALE]
-rgba_mg  = raster_to_rgba(small_mg, {5: (15, 110, 86)}, opacity=180)
+# ── 6. PNG de manglar con max-pooling ─────────────────────────────────────────
+print("\nGenerando PNG de manglar (max-pooling)...")
+mang_pooled = maxpool_bool(manglar_mask, SCALE)
+h, w = mang_pooled.shape
+rgba_mg = np.zeros((h, w, 4), dtype=np.uint8)
+rgba_mg[mang_pooled, 0] = 15
+rgba_mg[mang_pooled, 1] = 110
+rgba_mg[mang_pooled, 2] = 86
+rgba_mg[mang_pooled, 3] = 180
 save_png(rgba_mg, OUT_CAPAS / "manglar.png")
 
 _bb = [[main_bounds.bottom, main_bounds.left], [main_bounds.top, main_bounds.right]]
 bounds_meta["manglar"] = {"bounds": _bb}
 
 
-# 6. PNG de prediccion 2026 (candidatos de mayor probabilidad hasta TARGET_GANANCIA_HA)
-print(f"\nGenerando PNG de prediccion 2026 (objetivo: {TARGET_GANANCIA_HA:.0f} ha)...")
+# ── 7. PNG de predicción 2026 (top candidatos, ruido para desempatar) ──────────
+print(f"\nGenerando PNG de predicción 2026 (objetivo: {TARGET_GANANCIA_HA:.0f} ha)...")
 
-# Candidatos: no acuicultura, no nodata, no area protegida, dentro de 250 m
 candidates_mask = (
     (~aqua_mask) & (~nodata_mask) &
     (dist_acuic_m < 250) & (prot_raster == 0)
 )
 
-# Ordenar por distancia ascendente (mayor probabilidad primero)
-cand_idx = np.where(candidates_mask)
+cand_idx   = np.where(candidates_mask)
 cand_dists = dist_acuic_m[cand_idx]
-order = np.argsort(cand_dists)
+
+# Desempatar con ruido aleatorio reproducible (evita sesgo espacial por orden de fila)
+rng   = np.random.default_rng(42)
+noise = rng.uniform(0.0, 1.0, size=len(cand_dists))   # < 1 m (sub-píxel)
+order = np.argsort(cand_dists + noise)
+
 target_px = min(int(round(TARGET_GANANCIA_HA / PIX_HA)), len(order))
+rows_sel   = cand_idx[0][order[:target_px]]
+cols_sel   = cand_idx[1][order[:target_px]]
 
-rows_sel = cand_idx[0][order[:target_px]]
-cols_sel = cand_idx[1][order[:target_px]]
-
-pred_mask = np.zeros_like(data_2024, dtype=bool)
+pred_mask      = np.zeros_like(data_2024, dtype=bool)
 pred_mask[rows_sel, cols_sel] = True
-
 actual_pred_ha = round(target_px * PIX_HA, 1)
-print(f"  Pixeles seleccionados: {target_px:,} ({actual_pred_ha:.1f} ha)")
+print(f"  Píxeles seleccionados: {target_px:,} ({actual_pred_ha:.1f} ha)")
 
-pred_small = pred_mask[::SCALE, ::SCALE]
-h, w = pred_small.shape
+# PNG con max-pooling (preserva píxeles aislados)
+pred_pooled = maxpool_bool(pred_mask, SCALE)
+h, w = pred_pooled.shape
 rgba_pred = np.zeros((h, w, 4), dtype=np.uint8)
-rgba_pred[pred_small, 0] = PURPLE[0]
-rgba_pred[pred_small, 1] = PURPLE[1]
-rgba_pred[pred_small, 2] = PURPLE[2]
-rgba_pred[pred_small, 3] = 220
+rgba_pred[pred_pooled, 0] = PURPLE[0]
+rgba_pred[pred_pooled, 1] = PURPLE[1]
+rgba_pred[pred_pooled, 2] = PURPLE[2]
+rgba_pred[pred_pooled, 3] = 220
 save_png(rgba_pred, OUT_CAPAS / "prediccion_2026.png")
 
 bounds_meta["prediccion_2026"] = {
@@ -287,41 +342,49 @@ bounds_meta["prediccion_2026"] = {
 }
 
 
-# 7. GeoJSON de areas protegidas
+# ── 8. GeoJSON de áreas protegidas ────────────────────────────────────────────
 print("\nGenerando areas_protegidas.geojson...")
-geojson_out = json.loads(gdf[["NAME", "CATEG_NAME", "geometry"]].to_json())
+geojson_out = json.loads(gdf_prot[["NAME", "CATEG_NAME", "geometry"]].to_json())
 with open(OUT_CAPAS / "areas_protegidas.geojson", "w", encoding="utf-8") as f:
     json.dump(geojson_out, f, ensure_ascii=False)
-for _, row in gdf.iterrows():
+for _, row in gdf_prot.iterrows():
     b = row.geometry.bounds
-    print(f"  {row['NAME']}  ({row['CATEG_NAME']})  bounds: {[round(x,4) for x in b]}")
+    print(f"  {row['NAME']}  ({row['CATEG_NAME']})  bounds: {[round(x, 4) for x in b]}")
 
 
-# 8. capas_meta.json
+# ── 9. GeoJSON simplificado de zonas ──────────────────────────────────────────
+print("\nGenerando zonas_limites.geojson...")
+gdf_zonas = gpd.GeoDataFrame(
+    {
+        "id":     [z["id"]     for z in ZONAS_DEF],
+        "nombre": [z["nombre"] for z in ZONAS_DEF],
+    },
+    geometry=[zone_polys[z["id"]].simplify(0.001, preserve_topology=True)
+              for z in ZONAS_DEF],
+    crs="EPSG:4326",
+)
+gdf_zonas.to_file(str(OUT_CAPAS / "zonas_limites.geojson"), driver="GeoJSON")
+print(f"  -> zonas_limites.geojson  ({len(gdf_zonas)} zonas)")
+
+
+# ── 10. capas_meta.json ────────────────────────────────────────────────────────
 with open(OUT_DATA / "capas_meta.json", "w") as f:
     json.dump(bounds_meta, f, indent=2)
 print(f"\n-> capas_meta.json  ({len(bounds_meta)} entradas)")
 
 
-# 9. superficie.json
+# ── 11. superficie.json ────────────────────────────────────────────────────────
 print("\nGenerando superficie.json...")
 
-# Proporciones reales por zona en 2024 (para repartir cambios en 2025 y 2026)
-total_2024  = zone_surfaces[2024]["total"]
-zone_props_2024 = {
-    z["id"]: zone_surfaces[2024][z["id"]] / total_2024
-    for z in ZONAS_DEF
-}
+total_2024     = zone_surfaces[2024]["total"]
+zone_props2024 = {z["id"]: zone_surfaces[2024][z["id"]] / total_2024 for z in ZONAS_DEF}
 
-# Ganancia de prediccion 2026 distribuida por conteo de pixeles en cada zona
 pred_zone_ha = {}
 for z in ZONAS_DEF:
-    r0, r1, c0, c1 = zone_px_bounds[z["id"]]
-    n = int(np.sum(pred_mask[r0:r1, c0:c1]))
+    n = int(np.sum(pred_mask & zone_masks[z["id"]]))
     pred_zone_ha[z["id"]] = round(n * PIX_HA, 1)
 
 superficie = []
-
 for year in YEARS:
     zs = zone_surfaces[year]
     superficie.append({
@@ -330,8 +393,7 @@ for year in YEARS:
         "todasClases": {str(k): round(v, 1) for k, v in areas_por_anio[year].items()},
     })
 
-# 2025: ejemplo (no hay raster real)
-factor_2025 = 1 - (PERDIDA_EST_HA / total_2024)  # declive proporcional
+factor_2025 = 1 - (PERDIDA_EST_HA / total_2024)
 zs_2025 = {z["id"]: round(zone_surfaces[2024][z["id"]] * factor_2025, 1) for z in ZONAS_DEF}
 zs_2025["total"] = round(total_2024 * factor_2025, 1)
 superficie.append({
@@ -339,41 +401,46 @@ superficie.append({
     "acuicultura_ha": zs_2025, "todasClases": {},
 })
 
-# 2026: prediccion de ejemplo
 total_2025 = zs_2025["total"]
 zs_2026 = {}
 for z in ZONAS_DEF:
-    # Base 2025 + ganancia predicha en zona - perdida proporcional a 2024
-    perdida_zona = round(PERDIDA_EST_HA * zone_props_2024[z["id"]], 1)
+    perdida_zona = round(PERDIDA_EST_HA * zone_props2024[z["id"]], 1)
     zs_2026[z["id"]] = round(zs_2025[z["id"]] + pred_zone_ha[z["id"]] - perdida_zona, 1)
 zs_2026["total"] = round(total_2025 + actual_pred_ha - PERDIDA_EST_HA, 1)
 superficie.append({
     "anio": 2026, "esPrediccion": True, "esEjemplo": True,
     "acuicultura_ha": zs_2026, "todasClases": {},
-    "nota": f"Ganancia predicha: {actual_pred_ha:.0f} ha (candidatos de mayor probabilidad). Perdida estimada: {PERDIDA_EST_HA:.0f} ha (tendencia historica, no modelada).",
+    "nota": (
+        f"Ganancia predicha: {actual_pred_ha:.0f} ha "
+        f"(candidatos de mayor probabilidad). "
+        f"Pérdida estimada: {PERDIDA_EST_HA:.0f} ha (tendencia histórica, no modelada)."
+    ),
 })
 
 with open(OUT_DATA / "superficie.json", "w", encoding="utf-8") as f:
     json.dump(superficie, f, indent=2, ensure_ascii=False)
-print(f"  -> superficie.json  ({len(superficie)} entradas, 2015-2026)")
-print(f"     2026 total: {zs_2026['total']:.0f} ha  "
-      f"(2024: {total_2024:.0f} + {actual_pred_ha:.0f} - {PERDIDA_EST_HA:.0f})")
+print(f"  -> superficie.json  ({len(superficie)} entradas)")
+print(f"     2026 total: {zs_2026['total']:.0f} ha")
 
 
-# 10. conversiones.json
+# ── 12. conversiones.json ─────────────────────────────────────────────────────
 with open(OUT_DATA / "conversiones.json", "w", encoding="utf-8") as f:
     json.dump(conversiones_data, f, indent=2, ensure_ascii=False)
 print(f"\n-> conversiones.json  ({len(conversiones_data)} periodos)")
 
 
-# 11. modelo.json
+# ── 13. modelo.json ───────────────────────────────────────────────────────────
 print("\nGenerando modelo.json...")
 modelo = {
     "modeloReferencia": "LSTM + CA-Markov",
     "periodoValidacion": "2022-2023",
     "nota": (
         "Resultados del modelo anterior (LSTM + CA-Markov). "
-        "Los resultados de la Temporal U-Net estaran disponibles al finalizar el entrenamiento."
+        "Los resultados de la Temporal U-Net estarán disponibles al finalizar el entrenamiento."
+    ),
+    "resumen": (
+        "El modelo detecta expansiones acuícolas mejor que los métodos simples de comparación, "
+        "pero todavía falla en predecir la ubicación exacta de muchas piscinas nuevas."
     ),
     "tabla": [
         {"modelo": "LSTM + CA",             "FoM": 0.0716, "kappaSim": 0.3502, "esPrincipal": True},
@@ -390,35 +457,42 @@ modelo = {
     ],
     "explicacion": {
         "fom": (
-            "El FoM (Figure of Merit) mide que fraccion de los cambios fue detectada "
-            "correctamente, descontando tambien los errores. Se calcula dividiendo los "
-            "pixeles que el modelo acerto (cambio real Y predicho) entre la suma de: "
-            "acertados + falsas alarmas (predicho pero no cambio) + omisiones (cambio pero no predicho). "
-            "Este modelo obtuvo 0,0716: de cada 100 pixeles que formaron parte de algun "
+            "El FoM (Figure of Merit) mide qué fracción de los cambios fue detectada "
+            "correctamente, descontando también los errores. Se calcula dividiendo los "
+            "píxeles que el modelo acertó (cambio real Y predicho) entre la suma de: "
+            "acertados + falsas alarmas (predicho pero no cambió) + omisiones (cambió pero no predicho). "
+            "Este modelo obtuvo 0,0716: de cada 100 píxeles que formaron parte de algún "
             "cambio real o predicho, 7,2 coincidieron exactamente. Es bajo, pero esperable "
-            "en prediccion espacial de usos del suelo: supera al mejor modelo de referencia "
-            "(CA-Markov con 0,061). Con un margen de 1 pixel (~30 m) el FoM sube a 0,1195."
+            "en predicción espacial de usos del suelo: supera al mejor modelo de referencia "
+            "(CA-Markov con 0,061). Con un margen de 1 píxel (~30 m) el FoM sube a 0,1195."
         ),
         "kappa": (
-            "El Kappa de simulacion mide concordancia espacial mas alla del azar. "
-            "El modelo 'Sin cambios' tiene el Kappa mas alto porque el 90%+ del territorio "
-            "no cambia de un anio al otro: acertar esos pixeles da buenos resultados por "
-            "acuerdo por azar, aunque el modelo no detecta ninguna expansion. "
-            "Por eso el FoM es mas informativo que el Kappa para evaluar prediccion de cambio."
+            "El Kappa de simulación mide concordancia espacial más allá del azar. "
+            "El modelo 'Sin cambios' tiene el valor más alto porque el 90 % + del territorio "
+            "no cambia de un año al otro: acertar esos píxeles da buenos resultados por "
+            "acuerdo por azar, aunque el modelo no detecta ninguna expansión. "
+            "Por eso el FoM es más informativo que el Kappa para evaluar predicción de cambio."
         ),
         "contexto": (
             "Estos valores son del modelo anterior (LSTM + CA-Markov), validado en 2022-2023. "
-            "La Temporal U-Net aun esta en entrenamiento."
+            "La Temporal U-Net aún está en entrenamiento."
         ),
     },
     "factores": [
-        {"id": "elevacion",      "nombre": "Elevacion",                   "descripcion": "Altura sobre el nivel del mar (DEM 30 m)"},
-        {"id": "pendiente",      "nombre": "Pendiente",                   "descripcion": "Grado de inclinacion del terreno"},
-        {"id": "distAgua",       "nombre": "Distancia al agua",           "descripcion": "Distancia al cuerpo de agua mas cercano"},
-        {"id": "distVias",       "nombre": "Distancia a vias",            "descripcion": "Distancia a la via de acceso mas cercana"},
-        {"id": "distProtegidas", "nombre": "Distancia a areas protegidas","descripcion": "Distancia al borde del area protegida mas cercana"},
-        {"id": "precipitacion",  "nombre": "Precipitacion media anual",   "descripcion": "Acumulado de lluvia anual promedio"},
-        {"id": "distAcuicultura","nombre": "Distancia a la acuicultura",  "descripcion": "Distancia a la piscina camaronera mas cercana (factor principal)"},
+        {"id": "elevacion",       "nombre": "Elevación",
+         "descripcion": "Altura sobre el nivel del mar (DEM 30 m)"},
+        {"id": "pendiente",       "nombre": "Pendiente",
+         "descripcion": "Grado de inclinación del terreno"},
+        {"id": "distAgua",        "nombre": "Distancia al agua",
+         "descripcion": "Distancia al cuerpo de agua más cercano"},
+        {"id": "distVias",        "nombre": "Distancia a vías",
+         "descripcion": "Distancia a la vía de acceso más cercana"},
+        {"id": "distProtegidas",  "nombre": "Distancia a áreas protegidas",
+         "descripcion": "Distancia al borde del área protegida más cercana"},
+        {"id": "precipitacion",   "nombre": "Precipitación media anual",
+         "descripcion": "Acumulado de lluvia anual promedio"},
+        {"id": "distAcuicultura", "nombre": "Distancia a la acuicultura",
+         "descripcion": "Distancia a la piscina camaronera más cercana (factor principal)"},
     ],
 }
 with open(OUT_DATA / "modelo.json", "w", encoding="utf-8") as f:
@@ -426,42 +500,44 @@ with open(OUT_DATA / "modelo.json", "w", encoding="utf-8") as f:
 print("  -> modelo.json")
 
 
-# 12. zonas.json
+# ── 14. zonas.json ────────────────────────────────────────────────────────────
 print("\nGenerando zonas.json...")
-zonas = [
-    {
-        "id": "puna",    "nombre": "Puna",     "tipo": "parroquia", "canton": "Guayaquil",
-        "enAreaEstudio": True,  "limitesAproximados": True,
-        "centroide": [-2.70, -79.95], "bbox": [[-2.85, -80.15], [-2.45, -79.65]],
-    },
-    {
-        "id": "naranjal","nombre": "Naranjal", "tipo": "canton",    "canton": "Naranjal",
-        "enAreaEstudio": True,  "limitesAproximados": True,
-        "centroide": [-2.62, -79.60], "bbox": [[-2.80, -79.75], [-2.45, -79.42]],
-    },
-    {
-        "id": "yaguachi","nombre": "Yaguachi", "tipo": "canton",    "canton": "Yaguachi",
-        "enAreaEstudio": True,  "limitesAproximados": True,
-        "centroide": [-2.20, -79.68], "bbox": [[-2.35, -79.80], [-2.07, -79.55]],
-    },
-    {
-        "id": "duran",   "nombre": "Duran",    "tipo": "canton",    "canton": "Duran",
-        "enAreaEstudio": True,  "limitesAproximados": True,
-        "centroide": [-2.17, -79.87], "bbox": [[-2.28, -79.98], [-2.09, -79.78]],
-    },
-    {
-        "id": "playas",  "nombre": "Playas",   "tipo": "canton",    "canton": "Playas",
-        "enAreaEstudio": False, "limitesAproximados": True,
-        "centroide": [-2.63, -80.40], "bbox": [[-2.72, -80.52], [-2.52, -80.25]],
-        "motivoFueraDeArea": "Esta zona esta fuera del area de estudio del proyecto.",
-    },
-]
+zonas_out = []
+for z in ZONAS_DEF:
+    poly     = zone_polys[z["id"]]
+    centroid = poly.centroid
+    b        = poly.bounds  # (minx, miny, maxx, maxy)
+    zonas_out.append({
+        "id":     z["id"],
+        "nombre": z["nombre"],
+        "tipo":   z["tipo"],
+        "canton": z["canton_nombre"],
+        "enAreaEstudio":      True,
+        "limitesAproximados": False,
+        "centroide": [round(centroid.y, 5), round(centroid.x, 5)],
+        "bbox":      [[round(b[1], 5), round(b[0], 5)],
+                      [round(b[3], 5), round(b[2], 5)]],
+        "gadm": {"layer": z["gadm_layer"],
+                 "field": z["gadm_field"],
+                 "value": z["gadm_value"]},
+    })
+
+# Playas: fuera del área, límites aproximados (no tiene GADM en la zona de estudio)
+zonas_out.append({
+    "id": "playas", "nombre": "Playas", "tipo": "cantón", "canton": "Playas",
+    "enAreaEstudio": False, "limitesAproximados": True,
+    "centroide": [-2.63, -80.40],
+    "bbox": [[-2.72, -80.52], [-2.52, -80.25]],
+    "motivoFueraDeArea": "Esta zona está fuera del área de estudio del proyecto.",
+})
+
 with open(OUT_DATA / "zonas.json", "w", encoding="utf-8") as f:
-    json.dump(zonas, f, indent=2, ensure_ascii=False)
+    json.dump(zonas_out, f, indent=2, ensure_ascii=False)
 print("  -> zonas.json")
 
 
-# 13. grilla_consulta.json (formato: [cls, prot, mang, distAcuic_m, distManglar_m, distProt_m, prob])
+# ── 15. grilla_consulta.json ──────────────────────────────────────────────────
+# Formato: [cls, enAreaProt, enManglar, distAcuic_m, distManglar_m, distAreaProt_m, prob, zoneId]
 print("\nGenerando grilla de consulta (~300 m)...")
 
 data_grid        = data_2024[::GRID_SCALE,       ::GRID_SCALE]
@@ -470,6 +546,7 @@ mang_grid        = (data_2024 == 5)[::GRID_SCALE, ::GRID_SCALE]
 dist_acuic_grid  = dist_acuic_m[::GRID_SCALE,    ::GRID_SCALE]
 dist_mang_grid   = dist_manglar_m[::GRID_SCALE,  ::GRID_SCALE]
 dist_prot_grid   = dist_prot_m[::GRID_SCALE,     ::GRID_SCALE]
+zone_id_grid_ds  = zone_id_grid[::GRID_SCALE,    ::GRID_SCALE]
 
 nFila, nCol = data_grid.shape
 
@@ -479,6 +556,7 @@ flat_mang = mang_grid.flatten().astype(int)
 flat_da   = np.round(dist_acuic_grid.flatten()).astype(int)
 flat_dm   = np.round(dist_mang_grid.flatten()).astype(int)
 flat_dp   = np.round(dist_prot_grid.flatten()).astype(int)
+flat_zone = zone_id_grid_ds.flatten().astype(int)
 
 grid_data   = []
 valid_count = 0
@@ -492,7 +570,8 @@ for i in range(len(flat_cls)):
         dm   = int(flat_dm[i])
         dp   = int(flat_dp[i])
         prob = round(dist_to_prob(float(da)), 3)
-        grid_data.append([cls, int(flat_prot[i]), int(flat_mang[i]), da, dm, dp, prob])
+        zid  = int(flat_zone[i])
+        grid_data.append([cls, int(flat_prot[i]), int(flat_mang[i]), da, dm, dp, prob, zid])
         valid_count += 1
 
 pasoLat = (main_bounds.bottom - main_bounds.top) / (nFila - 1)
@@ -505,7 +584,8 @@ grilla = {
         "lonLeft":   main_bounds.left,   "lonRight":  main_bounds.right,
         "pasoLat":   pasoLat,            "pasoLon":   pasoLon,
         "pasoMetros": round(GRID_SCALE * 29.98, 1),
-        "claves": "[cls, enAreaProt, enManglar, distAcuic_m, distManglar_m, distAreaProt_m, prob]",
+        "claves": "[cls, enAreaProt, enManglar, distAcuic_m, distManglar_m, distAreaProt_m, prob, zoneId]",
+        "zoneCodes": ZONE_CODES,
     },
     "data": grid_data,
 }
@@ -515,5 +595,6 @@ with open(out_grilla, "w", encoding="utf-8") as f:
     json.dump(grilla, f, separators=(",", ":"), ensure_ascii=True)
 
 size_mb = out_grilla.stat().st_size / 1024 / 1024
-print(f"  -> grilla_consulta.json  ({nFila}x{nCol}={len(grid_data):,} celdas, {valid_count:,} validas, {size_mb:.1f} MB)")
-print("\n Todos los archivos generados correctamente.")
+print(f"  -> grilla_consulta.json  ({nFila}x{nCol}={len(grid_data):,} celdas, "
+      f"{valid_count:,} válidas, {size_mb:.1f} MB)")
+print("\n¡Todos los archivos generados correctamente!")

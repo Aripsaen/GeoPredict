@@ -1,7 +1,8 @@
 {
   "modeloReferencia": "LSTM + CA-Markov",
   "periodoValidacion": "2022-2023",
-  "nota": "Resultados del modelo anterior (LSTM + CA-Markov). Los resultados de la Temporal U-Net estaran disponibles al finalizar el entrenamiento.",
+  "nota": "Resultados del modelo anterior (LSTM + CA-Markov). Los resultados de la Temporal U-Net estarán disponibles al finalizar el entrenamiento.",
+  "resumen": "El modelo detecta expansiones acuícolas mejor que los métodos simples de comparación, pero todavía falla en predecir la ubicación exacta de muchas piscinas nuevas.",
   "tabla": [
     {
       "modelo": "LSTM + CA",
@@ -57,45 +58,45 @@
     }
   ],
   "explicacion": {
-    "fom": "El FoM (Figure of Merit) mide que fraccion de los cambios fue detectada correctamente, descontando tambien los errores. Se calcula dividiendo los pixeles que el modelo acerto (cambio real Y predicho) entre la suma de: acertados + falsas alarmas (predicho pero no cambio) + omisiones (cambio pero no predicho). Este modelo obtuvo 0,0716: de cada 100 pixeles que formaron parte de algun cambio real o predicho, 7,2 coincidieron exactamente. Es bajo, pero esperable en prediccion espacial de usos del suelo: supera al mejor modelo de referencia (CA-Markov con 0,061). Con un margen de 1 pixel (~30 m) el FoM sube a 0,1195.",
-    "kappa": "El Kappa de simulacion mide concordancia espacial mas alla del azar. El modelo 'Sin cambios' tiene el Kappa mas alto porque el 90%+ del territorio no cambia de un anio al otro: acertar esos pixeles da buenos resultados por acuerdo por azar, aunque el modelo no detecta ninguna expansion. Por eso el FoM es mas informativo que el Kappa para evaluar prediccion de cambio.",
-    "contexto": "Estos valores son del modelo anterior (LSTM + CA-Markov), validado en 2022-2023. La Temporal U-Net aun esta en entrenamiento."
+    "fom": "El FoM (Figure of Merit) mide qué fracción de los cambios fue detectada correctamente, descontando también los errores. Se calcula dividiendo los píxeles que el modelo acertó (cambio real Y predicho) entre la suma de: acertados + falsas alarmas (predicho pero no cambió) + omisiones (cambió pero no predicho). Este modelo obtuvo 0,0716: de cada 100 píxeles que formaron parte de algún cambio real o predicho, 7,2 coincidieron exactamente. Es bajo, pero esperable en predicción espacial de usos del suelo: supera al mejor modelo de referencia (CA-Markov con 0,061). Con un margen de 1 píxel (~30 m) el FoM sube a 0,1195.",
+    "kappa": "El Kappa de simulación mide concordancia espacial más allá del azar. El modelo 'Sin cambios' tiene el valor más alto porque el 90 % + del territorio no cambia de un año al otro: acertar esos píxeles da buenos resultados por acuerdo por azar, aunque el modelo no detecta ninguna expansión. Por eso el FoM es más informativo que el Kappa para evaluar predicción de cambio.",
+    "contexto": "Estos valores son del modelo anterior (LSTM + CA-Markov), validado en 2022-2023. La Temporal U-Net aún está en entrenamiento."
   },
   "factores": [
     {
       "id": "elevacion",
-      "nombre": "Elevacion",
+      "nombre": "Elevación",
       "descripcion": "Altura sobre el nivel del mar (DEM 30 m)"
     },
     {
       "id": "pendiente",
       "nombre": "Pendiente",
-      "descripcion": "Grado de inclinacion del terreno"
+      "descripcion": "Grado de inclinación del terreno"
     },
     {
       "id": "distAgua",
       "nombre": "Distancia al agua",
-      "descripcion": "Distancia al cuerpo de agua mas cercano"
+      "descripcion": "Distancia al cuerpo de agua más cercano"
     },
     {
       "id": "distVias",
-      "nombre": "Distancia a vias",
-      "descripcion": "Distancia a la via de acceso mas cercana"
+      "nombre": "Distancia a vías",
+      "descripcion": "Distancia a la vía de acceso más cercana"
     },
     {
       "id": "distProtegidas",
-      "nombre": "Distancia a areas protegidas",
-      "descripcion": "Distancia al borde del area protegida mas cercana"
+      "nombre": "Distancia a áreas protegidas",
+      "descripcion": "Distancia al borde del área protegida más cercana"
     },
     {
       "id": "precipitacion",
-      "nombre": "Precipitacion media anual",
+      "nombre": "Precipitación media anual",
       "descripcion": "Acumulado de lluvia anual promedio"
     },
     {
       "id": "distAcuicultura",
       "nombre": "Distancia a la acuicultura",
-      "descripcion": "Distancia a la piscina camaronera mas cercana (factor principal)"
+      "descripcion": "Distancia a la piscina camaronera más cercana (factor principal)"
     }
   ]
 }

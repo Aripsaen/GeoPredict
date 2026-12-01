@@ -13,40 +13,40 @@
     },
     "zonas": {
       "puna": {
-        "bosque": 159.1,
+        "bosque": 160.7,
         "formacionNatural": 0.0,
-        "agua": 0.1,
-        "manglar": 5.9,
-        "agricultura": 77.9,
-        "sinVegetacion": 731.6,
-        "total": 974.6
+        "agua": 2.5,
+        "manglar": 10.6,
+        "agricultura": 218.8,
+        "sinVegetacion": 783.3,
+        "total": 1175.9
       },
       "naranjal": {
-        "bosque": 78.8,
+        "bosque": 140.5,
         "formacionNatural": 0.0,
         "agua": 0.0,
-        "manglar": 0.1,
-        "agricultura": 92.7,
-        "sinVegetacion": 242.1,
-        "total": 413.7
+        "manglar": 2.3,
+        "agricultura": 205.4,
+        "sinVegetacion": 550.7,
+        "total": 898.9
       },
       "yaguachi": {
-        "bosque": 37.8,
+        "bosque": 0.0,
         "formacionNatural": 0.0,
         "agua": 0.0,
         "manglar": 0.0,
-        "agricultura": 296.8,
-        "sinVegetacion": 113.9,
-        "total": 448.5
+        "agricultura": 0.0,
+        "sinVegetacion": 0.0,
+        "total": 0.0
       },
       "duran": {
-        "bosque": 23.2,
+        "bosque": 39.8,
         "formacionNatural": 0.0,
-        "agua": 0.0,
+        "agua": 0.1,
         "manglar": 0.0,
-        "agricultura": 25.6,
-        "sinVegetacion": 22.5,
-        "total": 71.3
+        "agricultura": 249.1,
+        "sinVegetacion": 178.6,
+        "total": 467.6
       }
     },
     "esEjemplo": false
@@ -65,40 +65,40 @@
     },
     "zonas": {
       "puna": {
-        "bosque": 267.0,
+        "bosque": 314.2,
         "formacionNatural": 0.0,
-        "agua": 1.7,
-        "manglar": 57.7,
-        "agricultura": 202.9,
-        "sinVegetacion": 637.3,
-        "total": 1166.6
+        "agua": 4.0,
+        "manglar": 62.5,
+        "agricultura": 387.0,
+        "sinVegetacion": 632.5,
+        "total": 1400.2
       },
       "naranjal": {
-        "bosque": 76.0,
+        "bosque": 209.5,
         "formacionNatural": 0.0,
         "agua": 0.0,
-        "manglar": 13.4,
-        "agricultura": 66.3,
-        "sinVegetacion": 224.3,
-        "total": 380.0
+        "manglar": 15.8,
+        "agricultura": 550.5,
+        "sinVegetacion": 434.6,
+        "total": 1210.4
       },
       "yaguachi": {
-        "bosque": 133.4,
+        "bosque": 0.0,
         "formacionNatural": 0.0,
         "agua": 0.0,
         "manglar": 0.0,
-        "agricultura": 603.3,
-        "sinVegetacion": 54.9,
-        "total": 791.6
+        "agricultura": 1.3,
+        "sinVegetacion": 0.0,
+        "total": 1.3
       },
       "duran": {
-        "bosque": 41.0,
+        "bosque": 135.1,
         "formacionNatural": 0.0,
         "agua": 0.0,
         "manglar": 0.0,
-        "agricultura": 64.7,
-        "sinVegetacion": 46.5,
-        "total": 152.2
+        "agricultura": 656.3,
+        "sinVegetacion": 114.8,
+        "total": 906.2
       }
     },
     "esEjemplo": false
@@ -117,40 +117,40 @@
     },
     "zonas": {
       "puna": {
-        "bosque": 95.1,
+        "bosque": 115.1,
         "formacionNatural": 0.0,
-        "agua": 1.2,
-        "manglar": 18.6,
-        "agricultura": 173.9,
-        "sinVegetacion": 432.5,
-        "total": 721.3
+        "agua": 3.2,
+        "manglar": 21.8,
+        "agricultura": 223.7,
+        "sinVegetacion": 560.2,
+        "total": 924.0
       },
       "naranjal": {
-        "bosque": 38.2,
+        "bosque": 92.1,
         "formacionNatural": 0.0,
         "agua": 0.0,
-        "manglar": 3.2,
-        "agricultura": 101.1,
-        "sinVegetacion": 91.8,
-        "total": 234.3
+        "manglar": 3.8,
+        "agricultura": 584.6,
+        "sinVegetacion": 253.0,
+        "total": 933.5
       },
       "yaguachi": {
+        "bosque": 0.0,
+        "formacionNatural": 0.0,
+        "agua": 0.0,
+        "manglar": 0.0,
+        "agricultura": 0.0,
+        "sinVegetacion": 0.0,
+        "total": 0.0
+      },
+      "duran": {
         "bosque": 35.6,
         "formacionNatural": 0.0,
         "agua": 0.0,
         "manglar": 0.0,
-        "agricultura": 663.9,
-        "sinVegetacion": 218.3,
-        "total": 917.8
-      },
-      "duran": {
-        "bosque": 6.2,
-        "formacionNatural": 0.0,
-        "agua": 0.0,
-        "manglar": 0.0,
-        "agricultura": 33.7,
-        "sinVegetacion": 36.9,
-        "total": 76.8
+        "agricultura": 656.1,
+        "sinVegetacion": 270.7,
+        "total": 962.4
       }
     },
     "esEjemplo": false
@@ -169,40 +169,40 @@
     },
     "zonas": {
       "puna": {
-        "bosque": 78.2,
+        "bosque": 73.3,
         "formacionNatural": 0.0,
-        "agua": 0.2,
-        "manglar": 4.9,
-        "agricultura": 96.1,
-        "sinVegetacion": 444.4,
-        "total": 623.8
+        "agua": 0.8,
+        "manglar": 8.6,
+        "agricultura": 31.5,
+        "sinVegetacion": 558.9,
+        "total": 673.1
       },
       "naranjal": {
-        "bosque": 66.9,
+        "bosque": 268.9,
+        "formacionNatural": 0.0,
+        "agua": 0.0,
+        "manglar": 1.2,
+        "agricultura": 311.0,
+        "sinVegetacion": 430.1,
+        "total": 1011.2
+      },
+      "yaguachi": {
+        "bosque": 0.0,
+        "formacionNatural": 0.0,
+        "agua": 0.0,
+        "manglar": 0.0,
+        "agricultura": 303.5,
+        "sinVegetacion": 0.0,
+        "total": 303.5
+      },
+      "duran": {
+        "bosque": 166.3,
         "formacionNatural": 0.0,
         "agua": 0.0,
         "manglar": 0.5,
-        "agricultura": 74.9,
-        "sinVegetacion": 146.6,
-        "total": 288.9
-      },
-      "yaguachi": {
-        "bosque": 159.0,
-        "formacionNatural": 0.0,
-        "agua": 0.0,
-        "manglar": 0.0,
-        "agricultura": 651.1,
-        "sinVegetacion": 416.8,
-        "total": 1226.9
-      },
-      "duran": {
-        "bosque": 20.9,
-        "formacionNatural": 0.0,
-        "agua": 0.0,
-        "manglar": 0.0,
-        "agricultura": 37.4,
-        "sinVegetacion": 36.0,
-        "total": 94.3
+        "agricultura": 808.0,
+        "sinVegetacion": 530.7,
+        "total": 1505.5
       }
     },
     "esEjemplo": false
@@ -221,40 +221,40 @@
     },
     "zonas": {
       "puna": {
-        "bosque": 117.5,
-        "formacionNatural": 0.4,
-        "agua": 0.7,
-        "manglar": 27.1,
-        "agricultura": 245.3,
-        "sinVegetacion": 560.9,
-        "total": 951.9
+        "bosque": 176.0,
+        "formacionNatural": 1.0,
+        "agua": 2.0,
+        "manglar": 28.8,
+        "agricultura": 468.7,
+        "sinVegetacion": 678.1,
+        "total": 1354.6
       },
       "naranjal": {
-        "bosque": 90.1,
+        "bosque": 317.7,
         "formacionNatural": 0.0,
         "agua": 0.0,
-        "manglar": 7.0,
-        "agricultura": 111.7,
-        "sinVegetacion": 261.8,
-        "total": 470.6
+        "manglar": 8.0,
+        "agricultura": 590.2,
+        "sinVegetacion": 474.3,
+        "total": 1390.2
       },
       "yaguachi": {
-        "bosque": 148.0,
+        "bosque": 0.0,
         "formacionNatural": 0.0,
         "agua": 0.0,
         "manglar": 0.0,
-        "agricultura": 1392.6,
-        "sinVegetacion": 150.1,
-        "total": 1690.7
+        "agricultura": 1030.8,
+        "sinVegetacion": 0.0,
+        "total": 1030.8
       },
       "duran": {
-        "bosque": 39.9,
+        "bosque": 112.3,
         "formacionNatural": 0.0,
         "agua": 0.0,
         "manglar": 0.0,
-        "agricultura": 637.1,
-        "sinVegetacion": 297.3,
-        "total": 974.3
+        "agricultura": 789.1,
+        "sinVegetacion": 432.9,
+        "total": 1334.3
       }
     },
     "esEjemplo": false
@@ -273,40 +273,40 @@
     },
     "zonas": {
       "puna": {
-        "bosque": 284.9,
+        "bosque": 235.4,
         "formacionNatural": 2.4,
-        "agua": 0.1,
-        "manglar": 13.3,
-        "agricultura": 25.5,
-        "sinVegetacion": 197.5,
-        "total": 523.7
+        "agua": 1.0,
+        "manglar": 24.5,
+        "agricultura": 401.6,
+        "sinVegetacion": 437.3,
+        "total": 1102.2
       },
       "naranjal": {
-        "bosque": 238.1,
+        "bosque": 457.7,
         "formacionNatural": 0.0,
-        "agua": 0.0,
-        "manglar": 3.6,
-        "agricultura": 32.2,
-        "sinVegetacion": 52.8,
-        "total": 326.7
+        "agua": 0.1,
+        "manglar": 4.3,
+        "agricultura": 225.9,
+        "sinVegetacion": 162.2,
+        "total": 850.2
       },
       "yaguachi": {
-        "bosque": 92.8,
+        "bosque": 0.0,
         "formacionNatural": 0.0,
-        "agua": 0.1,
+        "agua": 0.0,
         "manglar": 0.0,
-        "agricultura": 350.3,
-        "sinVegetacion": 291.5,
-        "total": 734.7
+        "agricultura": 402.1,
+        "sinVegetacion": 0.0,
+        "total": 402.1
       },
       "duran": {
-        "bosque": 26.7,
+        "bosque": 59.6,
         "formacionNatural": 0.0,
-        "agua": 0.1,
+        "agua": 0.3,
         "manglar": 0.0,
-        "agricultura": 91.8,
-        "sinVegetacion": 175.7,
-        "total": 294.3
+        "agricultura": 194.0,
+        "sinVegetacion": 330.6,
+        "total": 584.5
       }
     },
     "esEjemplo": false
@@ -325,40 +325,40 @@
     },
     "zonas": {
       "puna": {
-        "bosque": 198.8,
+        "bosque": 194.0,
         "formacionNatural": 0.0,
-        "agua": 0.3,
-        "manglar": 8.9,
-        "agricultura": 61.5,
-        "sinVegetacion": 79.8,
-        "total": 349.3
+        "agua": 0.6,
+        "manglar": 13.2,
+        "agricultura": 26.8,
+        "sinVegetacion": 229.7,
+        "total": 464.3
       },
       "naranjal": {
-        "bosque": 172.1,
-        "formacionNatural": 0.0,
-        "agua": 0.0,
-        "manglar": 3.5,
-        "agricultura": 87.6,
-        "sinVegetacion": 23.3,
-        "total": 286.5
-      },
-      "yaguachi": {
-        "bosque": 114.5,
+        "bosque": 292.8,
         "formacionNatural": 0.0,
         "agua": 0.1,
-        "manglar": 0.0,
-        "agricultura": 380.8,
-        "sinVegetacion": 323.3,
-        "total": 818.7
+        "manglar": 3.7,
+        "agricultura": 215.9,
+        "sinVegetacion": 210.1,
+        "total": 722.6
       },
-      "duran": {
-        "bosque": 21.4,
+      "yaguachi": {
+        "bosque": 0.0,
         "formacionNatural": 0.0,
         "agua": 0.0,
         "manglar": 0.0,
-        "agricultura": 193.0,
-        "sinVegetacion": 44.1,
-        "total": 258.5
+        "agricultura": 683.8,
+        "sinVegetacion": 0.0,
+        "total": 683.8
+      },
+      "duran": {
+        "bosque": 98.2,
+        "formacionNatural": 0.0,
+        "agua": 0.0,
+        "manglar": 0.0,
+        "agricultura": 203.9,
+        "sinVegetacion": 163.5,
+        "total": 465.6
       }
     },
     "esEjemplo": false
@@ -377,40 +377,40 @@
     },
     "zonas": {
       "puna": {
-        "bosque": 203.6,
-        "formacionNatural": 35.6,
-        "agua": 1.3,
-        "manglar": 8.7,
-        "agricultura": 63.5,
-        "sinVegetacion": 211.5,
-        "total": 524.2
+        "bosque": 219.8,
+        "formacionNatural": 37.7,
+        "agua": 2.7,
+        "manglar": 12.9,
+        "agricultura": 57.0,
+        "sinVegetacion": 327.2,
+        "total": 657.3
       },
       "naranjal": {
-        "bosque": 98.8,
+        "bosque": 209.0,
         "formacionNatural": 1.3,
         "agua": 0.0,
-        "manglar": 0.4,
-        "agricultura": 51.5,
-        "sinVegetacion": 60.9,
-        "total": 212.9
+        "manglar": 0.7,
+        "agricultura": 105.6,
+        "sinVegetacion": 215.7,
+        "total": 532.3
       },
       "yaguachi": {
-        "bosque": 45.9,
+        "bosque": 0.0,
         "formacionNatural": 0.0,
         "agua": 0.0,
         "manglar": 0.0,
-        "agricultura": 421.8,
-        "sinVegetacion": 167.1,
-        "total": 634.8
+        "agricultura": 625.9,
+        "sinVegetacion": 0.0,
+        "total": 625.9
       },
       "duran": {
-        "bosque": 69.1,
+        "bosque": 110.0,
         "formacionNatural": 0.0,
         "agua": 0.0,
-        "manglar": 0.9,
-        "agricultura": 322.9,
-        "sinVegetacion": 25.5,
-        "total": 418.4
+        "manglar": 0.8,
+        "agricultura": 158.8,
+        "sinVegetacion": 159.8,
+        "total": 429.4
       }
     },
     "esEjemplo": false
@@ -429,40 +429,40 @@
     },
     "zonas": {
       "puna": {
-        "bosque": 137.3,
+        "bosque": 84.3,
         "formacionNatural": 0.0,
-        "agua": 1.5,
-        "manglar": 3.1,
-        "agricultura": 37.5,
-        "sinVegetacion": 135.4,
-        "total": 314.8
+        "agua": 2.9,
+        "manglar": 7.6,
+        "agricultura": 13.0,
+        "sinVegetacion": 242.4,
+        "total": 350.2
       },
       "naranjal": {
-        "bosque": 123.4,
+        "bosque": 187.0,
         "formacionNatural": 0.0,
-        "agua": 0.0,
-        "manglar": 0.2,
-        "agricultura": 120.5,
-        "sinVegetacion": 16.2,
-        "total": 260.3
+        "agua": 0.1,
+        "manglar": 0.8,
+        "agricultura": 187.4,
+        "sinVegetacion": 49.5,
+        "total": 424.8
       },
       "yaguachi": {
-        "bosque": 14.2,
-        "formacionNatural": 0.0,
-        "agua": 0.2,
-        "manglar": 0.0,
-        "agricultura": 105.8,
-        "sinVegetacion": 30.3,
-        "total": 150.5
-      },
-      "duran": {
-        "bosque": 5.5,
+        "bosque": 0.0,
         "formacionNatural": 0.0,
         "agua": 0.0,
+        "manglar": 0.0,
+        "agricultura": 245.7,
+        "sinVegetacion": 0.0,
+        "total": 245.7
+      },
+      "duran": {
+        "bosque": 22.0,
+        "formacionNatural": 0.0,
+        "agua": 0.1,
         "manglar": 0.1,
-        "agricultura": 70.4,
-        "sinVegetacion": 10.7,
-        "total": 86.7
+        "agricultura": 63.3,
+        "sinVegetacion": 29.1,
+        "total": 114.6
       }
     },
     "esEjemplo": false

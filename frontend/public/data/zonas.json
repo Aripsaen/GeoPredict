@@ -1,96 +1,116 @@
 [
   {
     "id": "puna",
-    "nombre": "Puna",
+    "nombre": "Puná",
     "tipo": "parroquia",
     "canton": "Guayaquil",
     "enAreaEstudio": true,
-    "limitesAproximados": true,
+    "limitesAproximados": false,
     "centroide": [
-      -2.7,
-      -79.95
+      -2.66038,
+      -80.00519
     ],
     "bbox": [
       [
-        -2.85,
-        -80.15
+        -3.04149,
+        -80.27447
       ],
       [
-        -2.45,
-        -79.65
+        -2.25435,
+        -79.71992
       ]
-    ]
+    ],
+    "gadm": {
+      "layer": 3,
+      "field": "NAME_3",
+      "value": "Puna"
+    }
   },
   {
     "id": "naranjal",
     "nombre": "Naranjal",
-    "tipo": "canton",
+    "tipo": "cantón",
     "canton": "Naranjal",
     "enAreaEstudio": true,
-    "limitesAproximados": true,
+    "limitesAproximados": false,
     "centroide": [
-      -2.62,
-      -79.6
+      -2.56902,
+      -79.62303
     ],
     "bbox": [
       [
-        -2.8,
-        -79.75
+        -2.82375,
+        -79.80557
       ],
       [
-        -2.45,
-        -79.42
+        -2.29714,
+        -79.37919
       ]
-    ]
+    ],
+    "gadm": {
+      "layer": 2,
+      "field": "NAME_2",
+      "value": "Naranjal"
+    }
   },
   {
     "id": "yaguachi",
     "nombre": "Yaguachi",
-    "tipo": "canton",
-    "canton": "Yaguachi",
+    "tipo": "cantón",
+    "canton": "San Jacinto de Yaguachi",
     "enAreaEstudio": true,
-    "limitesAproximados": true,
+    "limitesAproximados": false,
     "centroide": [
-      -2.2,
-      -79.68
+      -2.14997,
+      -79.67799
     ],
     "bbox": [
       [
-        -2.35,
-        -79.8
+        -2.33786,
+        -79.82015
       ],
       [
-        -2.07,
-        -79.55
+        -1.9392,
+        -79.51115
       ]
-    ]
+    ],
+    "gadm": {
+      "layer": 2,
+      "field": "NAME_2",
+      "value": "San Jacinto de Yaguachi"
+    }
   },
   {
     "id": "duran",
-    "nombre": "Duran",
-    "tipo": "canton",
-    "canton": "Duran",
+    "nombre": "Durán",
+    "tipo": "cantón",
+    "canton": "Durán",
     "enAreaEstudio": true,
-    "limitesAproximados": true,
+    "limitesAproximados": false,
     "centroide": [
-      -2.17,
-      -79.87
+      -2.22918,
+      -79.78936
     ],
     "bbox": [
       [
-        -2.28,
-        -79.98
+        -2.33964,
+        -79.88208
       ],
       [
-        -2.09,
-        -79.78
+        -2.08658,
+        -79.6791
       ]
-    ]
+    ],
+    "gadm": {
+      "layer": 2,
+      "field": "NAME_2",
+      "value": "Durán"
+    }
   },
   {
     "id": "playas",
     "nombre": "Playas",
-    "tipo": "canton",
+    "tipo": "cantón",
     "canton": "Playas",
     "enAreaEstudio": false,
     "limitesAproximados": true,
@@ -108,6 +128,6 @@
         -80.25
       ]
     ],
-    "motivoFueraDeArea": "Esta zona esta fuera del area de estudio del proyecto."
+    "motivoFueraDeArea": "Esta zona está fuera del área de estudio del proyecto."
   }
 ]

@@ -4,10 +4,10 @@
     "esPrediccion": false,
     "esEjemplo": false,
     "acuicultura_ha": {
-      "puna": 26160.9,
-      "naranjal": 7522.0,
-      "yaguachi": 899.4,
-      "duran": 1501.5,
+      "puna": 33976.6,
+      "naranjal": 11367.0,
+      "yaguachi": 0.0,
+      "duran": 2129.4,
       "total": 53401.6
     },
     "todasClases": {
@@ -25,10 +25,10 @@
     "esPrediccion": false,
     "esEjemplo": false,
     "acuicultura_ha": {
-      "puna": 26852.1,
-      "naranjal": 7712.2,
-      "yaguachi": 1314.2,
-      "duran": 1546.7,
+      "puna": 34889.9,
+      "naranjal": 11940.7,
+      "yaguachi": 0.0,
+      "duran": 2543.8,
       "total": 55408.8
     },
     "todasClases": {
@@ -46,10 +46,10 @@
     "esPrediccion": false,
     "esEjemplo": false,
     "acuicultura_ha": {
-      "puna": 27732.7,
-      "naranjal": 7969.8,
-      "yaguachi": 2071.9,
-      "duran": 1675.1,
+      "puna": 36048.4,
+      "naranjal": 12922.6,
+      "yaguachi": 1.3,
+      "duran": 3394.0,
       "total": 58476.4
     },
     "todasClases": {
@@ -67,10 +67,10 @@
     "esPrediccion": false,
     "esEjemplo": false,
     "acuicultura_ha": {
-      "puna": 27808.9,
-      "naranjal": 7890.9,
-      "yaguachi": 2902.8,
-      "duran": 1711.7,
+      "puna": 36479.4,
+      "naranjal": 13252.1,
+      "yaguachi": 1.3,
+      "duran": 4253.0,
       "total": 60092.8
     },
     "todasClases": {
@@ -88,10 +88,10 @@
     "esPrediccion": false,
     "esEjemplo": false,
     "acuicultura_ha": {
-      "puna": 27928.4,
-      "naranjal": 7998.8,
-      "yaguachi": 4078.0,
-      "duran": 1745.9,
+      "puna": 36562.8,
+      "naranjal": 13921.6,
+      "yaguachi": 304.8,
+      "duran": 5655.7,
       "total": 62550.9
     },
     "todasClases": {
@@ -109,10 +109,10 @@
     "esPrediccion": false,
     "esEjemplo": false,
     "acuicultura_ha": {
-      "puna": 28389.1,
-      "naranjal": 8283.0,
-      "yaguachi": 5658.0,
-      "duran": 2660.3,
+      "puna": 37423.0,
+      "naranjal": 14985.4,
+      "yaguachi": 1335.5,
+      "duran": 6834.3,
       "total": 66825.1
     },
     "todasClases": {
@@ -130,10 +130,10 @@
     "esPrediccion": false,
     "esEjemplo": false,
     "acuicultura_ha": {
-      "puna": 28414.4,
-      "naranjal": 8390.9,
-      "yaguachi": 6230.7,
-      "duran": 2918.5,
+      "puna": 38044.6,
+      "naranjal": 15424.1,
+      "yaguachi": 1737.6,
+      "duran": 7252.0,
       "total": 68730.2
     },
     "todasClases": {
@@ -151,10 +151,10 @@
     "esPrediccion": false,
     "esEjemplo": false,
     "acuicultura_ha": {
-      "puna": 28287.4,
-      "naranjal": 8459.2,
-      "yaguachi": 6809.3,
-      "duran": 3110.7,
+      "puna": 38024.8,
+      "naranjal": 15696.8,
+      "yaguachi": 2421.0,
+      "duran": 7456.3,
       "total": 69835.0
     },
     "todasClases": {
@@ -172,10 +172,10 @@
     "esPrediccion": false,
     "esEjemplo": false,
     "acuicultura_ha": {
-      "puna": 27736.4,
-      "naranjal": 8119.8,
-      "yaguachi": 7070.0,
-      "duran": 3354.3,
+      "puna": 37617.6,
+      "naranjal": 15086.3,
+      "yaguachi": 3045.7,
+      "duran": 7448.0,
       "total": 69318.2
     },
     "todasClases": {
@@ -193,10 +193,10 @@
     "esPrediccion": false,
     "esEjemplo": false,
     "acuicultura_ha": {
-      "puna": 24346.2,
-      "naranjal": 6427.6,
-      "yaguachi": 6569.0,
-      "duran": 3244.7,
+      "puna": 35314.4,
+      "naranjal": 12315.7,
+      "yaguachi": 3259.8,
+      "duran": 6838.4,
       "total": 63212.0
     },
     "todasClases": {
@@ -214,10 +214,10 @@
     "esPrediccion": false,
     "esEjemplo": true,
     "acuicultura_ha": {
-      "puna": 23383.3,
-      "naranjal": 6173.4,
-      "yaguachi": 6309.2,
-      "duran": 3116.4,
+      "puna": 33917.7,
+      "naranjal": 11828.6,
+      "yaguachi": 3130.9,
+      "duran": 6567.9,
       "total": 60712.0
     },
     "todasClases": {}
@@ -227,13 +227,13 @@
     "esPrediccion": true,
     "esEjemplo": true,
     "acuicultura_ha": {
-      "puna": 22706.3,
-      "naranjal": 6000.3,
-      "yaguachi": 6049.4,
-      "duran": 2988.1,
+      "puna": 33073.4,
+      "naranjal": 11618.8,
+      "yaguachi": 3093.7,
+      "duran": 6472.3,
       "total": 59412.0
     },
     "todasClases": {},
-    "nota": "Ganancia predicha: 1200 ha (candidatos de mayor probabilidad). Perdida estimada: 2500 ha (tendencia historica, no modelada)."
+    "nota": "Ganancia predicha: 1200 ha (candidatos de mayor probabilidad). Pérdida estimada: 2500 ha (tendencia histórica, no modelada)."
   }
 ]
