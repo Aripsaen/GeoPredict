@@ -56,7 +56,8 @@ export default function MapView({
     const map = L.map(mapElRef.current, { zoomControl: true });
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
       attribution: "Tiles &copy; Esri",
-      maxZoom: 16,
+      maxZoom: 18,
+      maxNativeZoom: 16,
     }).addTo(map);
     map.attributionControl.setPrefix(false);
 
