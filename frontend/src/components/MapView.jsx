@@ -7,7 +7,10 @@ import MapLegend from "./MapLegend";
 import ClickPopup from "./ClickPopup";
 import ExampleBadge from "./ExampleBadge";
 
-const YEARS_HISTORIC = Array.from({ length: 10 }, (_, i) => 2015 + i);
+function yearsHistoric(capasMeta) {
+  if (!capasMeta) return Array.from({ length: 10 }, (_, i) => 2015 + i);
+  return Object.keys(capasMeta).filter((k) => /^\d{4}$/.test(k)).map(Number).sort();
+}
 
 export default function MapView({
   modo,
@@ -21,6 +24,7 @@ export default function MapView({
   distanciaMax,
   umbralProb,
   tabActiva,
+  setCapasVis,
 }) {
   const mapRef      = useRef(null);
   const mapElRef    = useRef(null);
@@ -336,7 +340,7 @@ export default function MapView({
               value={anio}
               onChange={(e) => setAnio(Number(e.target.value))}
             >
-              {YEARS_HISTORIC.map((y) => (
+              {yearsHistoric(capasMeta).map((y) => (
                 <option key={y} value={y}>{y}</option>
               ))}
             </select>
@@ -356,7 +360,7 @@ export default function MapView({
                   value={anioComp}
                   onChange={(e) => setAnioComp(Number(e.target.value))}
                 >
-                  {YEARS_HISTORIC.filter((y) => y !== anio).map((y) => (
+                  {yearsHistoric(capasMeta).filter((y) => y !== anio).map((y) => (
                     <option key={y} value={y}>{y}</option>
                   ))}
                 </select>
@@ -374,6 +378,14 @@ export default function MapView({
             <ExampleBadge />
           </>
         )}
+
+        <button
+          className={`btn-comparar${capasVis.aptitud ? " active" : ""}`}
+          onClick={() => setCapasVis((c) => ({ ...c, aptitud: !c.aptitud }))}
+          title="Mostrar aptitud (probabilidad de conversión)"
+        >
+          Aptitud
+        </button>
       </div>
 
       {/* Mapa */}

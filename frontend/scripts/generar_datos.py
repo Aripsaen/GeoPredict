@@ -38,7 +38,11 @@ for d in [OUT_CAPAS, OUT_DATA]:
     d.mkdir(parents=True, exist_ok=True)
 
 # ── Parámetros ─────────────────────────────────────────────────────────────────
-YEARS      = list(range(2015, 2025))
+YEARS      = sorted(                           # auto-detecta años con raster disponible
+    int(p.stem.split("_")[0])
+    for p in RASTERS_DIR.glob("*_recl.tif")
+    if p.stem.split("_")[0].isdigit() and len(p.stem.split("_")[0]) == 4
+)
 SCALE      = 4          # Factor de reducción PNG (÷4; pred/manglar usan max-pooling)
 GRID_SCALE = 10         # Paso de la grilla de consulta (~300 m a ~30 m/px)
 PIX_HA     = 0.089345   # Hectáreas por píxel (mismo valor que el notebook)

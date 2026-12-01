@@ -42,19 +42,22 @@ export default function App() {
   async function handleExportarPng() {
     if (!mapRef.current) { window.print(); return; }
     try {
-      const canvas = await html2canvas(mapRef.current, {
-        useCORS: true, allowTaint: false,
-        backgroundColor: "#eef5f7", scale: 1.5, logging: false,
-        ignoreElements: (el) => {
-          if (!el.classList) return false;
-          return el.classList.contains("map-year-bar") ||
-                 el.classList.contains("leaflet-control-zoom") ||
-                 el.classList.contains("example-banner") ||
-                 el.classList.contains("click-popup");
-        },
-      });
+      const [canvas, modeloData] = await Promise.all([
+        html2canvas(mapRef.current, {
+          useCORS: true, allowTaint: false,
+          backgroundColor: "#eef5f7", scale: 1.5, logging: false,
+          ignoreElements: (el) => {
+            if (!el.classList) return false;
+            return el.classList.contains("map-year-bar") ||
+                   el.classList.contains("leaflet-control-zoom") ||
+                   el.classList.contains("example-banner") ||
+                   el.classList.contains("click-popup");
+          },
+        }),
+        getModelo(),
+      ]);
 
-      const HEADER_H = 70;
+      const HEADER_H = 90;
       const final = document.createElement("canvas");
       final.width  = canvas.width;
       final.height = canvas.height + HEADER_H;
@@ -63,24 +66,33 @@ export default function App() {
       ctx.fillStyle = "#123c5a";
       ctx.fillRect(0, 0, final.width, HEADER_H);
 
+      // Línea 1: título y zona·año
       ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 22px system-ui, sans-serif";
-      ctx.fillText("GeoPredict", 20, 26);
-      ctx.fillStyle = "#8bbcc5";
-      ctx.font = "13px system-ui, sans-serif";
-      ctx.fillText("Expansión acuícola · Golfo de Guayaquil", 20, 46);
+      ctx.font = "bold 20px system-ui, sans-serif";
+      ctx.fillText("GeoPredict", 20, 24);
 
       const zonaNombre = zona ? (zonas.find((z) => z.id === zona)?.nombre ?? zona) : "Toda el área";
       const anoLabel   = modo === "prediccion" ? "Predicción 2026 · datos de ejemplo" : `Histórico ${anio}`;
       const infoLine   = `${zonaNombre} · ${anoLabel}`;
-      const dateLine   = `Exportado el ${new Date().toLocaleDateString("es-EC")}`;
+      ctx.font = "14px system-ui, sans-serif";
+      ctx.fillText(infoLine, final.width - ctx.measureText(infoLine).width - 20, 24);
 
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "15px system-ui, sans-serif";
-      ctx.fillText(infoLine, final.width - ctx.measureText(infoLine).width - 20, 26);
+      // Línea 2: subtítulo y fecha
       ctx.fillStyle = "#8bbcc5";
       ctx.font = "12px system-ui, sans-serif";
-      ctx.fillText(dateLine, final.width - ctx.measureText(dateLine).width - 20, 46);
+      ctx.fillText("Expansión acuícola · Golfo de Guayaquil", 20, 42);
+      const dateLine = `Exportado el ${new Date().toLocaleDateString("es-EC")}`;
+      ctx.fillText(dateLine, final.width - ctx.measureText(dateLine).width - 20, 42);
+
+      // Separador
+      ctx.strokeStyle = "rgba(255,255,255,0.15)";
+      ctx.beginPath(); ctx.moveTo(20, 55); ctx.lineTo(final.width - 20, 55); ctx.stroke();
+
+      // Línea 3: factores usados
+      const factoresStr = modeloData?.factores?.map((f) => f.nombre).join(", ") ?? "7 factores del modelo";
+      ctx.fillStyle = "#8bbcc5";
+      ctx.font = "10px system-ui, sans-serif";
+      ctx.fillText(`Factores: ${factoresStr}`, 20, 70);
 
       ctx.drawImage(canvas, 0, HEADER_H);
 
@@ -173,6 +185,7 @@ export default function App() {
           distanciaMax={distanciaMax}
           umbralProb={umbralProb}
           tabActiva={tabActiva}
+          setCapasVis={setCapasVis}
         />
 
         <SidePanel
