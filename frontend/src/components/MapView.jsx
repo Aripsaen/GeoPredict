@@ -259,9 +259,9 @@ export default function MapView({
     const halfLat = meta.pasoLat / 2;   // pasoLat es negativo (norte a sur)
     const halfLon = meta.pasoLon / 2;
     const latNor  = meta.latTop  - halfLat;
-    const latSur  = meta.latTop  + meta.nFila * meta.pasoLat + halfLat;
+    const latSur  = meta.latTop  + (meta.nFila - 1) * meta.pasoLat + halfLat;
     const lonOes  = meta.lonLeft - halfLon;
-    const lonEste = meta.lonLeft + meta.nCol  * meta.pasoLon + halfLon;
+    const lonEste = meta.lonLeft + (meta.nCol  - 1) * meta.pasoLon + halfLon;
 
     riesgoLayerRef.current = L.imageOverlay(
       canvas.toDataURL("image/png"),
