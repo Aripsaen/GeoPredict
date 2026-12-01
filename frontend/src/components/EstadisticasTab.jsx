@@ -177,7 +177,7 @@ export default function EstadisticasTab({ zona: zonaTopbar }) {
                     </span>
                   ) : "—"}
                 </td>
-                <td style={{ color: "var(--text-muted)", fontSize: 10 }}>
+                <td style={{ color: "var(--text-muted)", fontSize: 10, whiteSpace: "nowrap" }}>
                   {f.esPrediccion ? "" : (f.pct !== null ? fmtPct(f.pct) : "")}
                 </td>
               </tr>

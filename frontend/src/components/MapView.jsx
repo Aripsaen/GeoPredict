@@ -139,7 +139,7 @@ export default function MapView({
       const predMeta = capasMeta["prediccion_2026"];
       if (predMeta) {
         predOverRef.current = L.imageOverlay("capas/prediccion_2026.png", predMeta.bounds, {
-          opacity: 0.9, interactive: false,
+          opacity: 0.9, interactive: false, zIndex: 3,
         }).addTo(map);
       }
     } else {
@@ -293,7 +293,7 @@ export default function MapView({
     aptitudLayerRef.current = L.imageOverlay(
       canvas.toDataURL("image/png"),
       [[latSur, lonOes], [latNor, lonEste]],
-      { opacity: 1, interactive: false, className: "riesgo-overlay", zIndex: 4 },
+      { opacity: 0.5, interactive: false, zIndex: 2 },
     ).addTo(map);
   }, [grilla, capasVis.aptitud]);
 

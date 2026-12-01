@@ -306,7 +306,9 @@ _bb = [[main_bounds.bottom, main_bounds.left], [main_bounds.top, main_bounds.rig
 bounds_meta["manglar"] = {"bounds": _bb}
 
 
-# ── 7. PNG de predicción 2026 (top candidatos, ruido para desempatar) ──────────
+# ── 7. PNG de predicción 2026 (crecimiento desde semillas adyacentes a acuicultura) ──
+PRED_SCALE = 2   # resolución compartida con base_prediccion_2024
+
 print(f"\nGenerando PNG de predicción 2026 (objetivo: {TARGET_GANANCIA_HA:.0f} ha)...")
 
 candidates_mask = (
@@ -314,45 +316,56 @@ candidates_mask = (
     (dist_acuic_m < 250) & (prot_raster == 0)
 )
 
-cand_idx   = np.where(candidates_mask)
-cand_dists = dist_acuic_m[cand_idx]
+target_px = int(round(TARGET_GANANCIA_HA / PIX_HA))
+struct8   = np.ones((3, 3), dtype=bool)
 
-# Ruido espacialmente correlacionado: evita sal-pimienta, genera manchas contiguas
-rng        = np.random.default_rng(42)
-raw_noise  = rng.uniform(0.0, 1.0, size=main_shape).astype(np.float32)
-corr_noise = ndimage.gaussian_filter(raw_noise, sigma=4)
-n_min, n_max = corr_noise.min(), corr_noise.max()
-corr_noise   = (corr_noise - n_min) / (n_max - n_min)
-noise  = corr_noise[cand_idx]
-order  = np.argsort(cand_dists + noise)
+# Semillas: candidatos directamente adyacentes a acuicultura existente
+frontier     = ndimage.binary_dilation(aqua_mask, structure=struct8) & candidates_mask
+frontier_idx = np.where(frontier)
+rng = np.random.default_rng(42)
+K   = min(80, len(frontier_idx[0]))
+seed_pick = rng.choice(len(frontier_idx[0]), size=K, replace=False)
 
-target_px = min(int(round(TARGET_GANANCIA_HA / PIX_HA)), len(order))
-rows_sel   = cand_idx[0][order[:target_px]]
-cols_sel   = cand_idx[1][order[:target_px]]
+pred_mask = np.zeros(main_shape, dtype=bool)
+pred_mask[frontier_idx[0][seed_pick], frontier_idx[1][seed_pick]] = True
 
-pred_mask      = np.zeros_like(data_2024, dtype=bool)
-pred_mask[rows_sel, cols_sel] = True
-actual_pred_ha = round(target_px * PIX_HA, 1)
-print(f"  Píxeles seleccionados: {target_px:,} ({actual_pred_ha:.1f} ha)")
+# Crecer por dilatación dentro de candidates_mask hasta alcanzar target_px
+for _step in range(100):
+    n_now = int(np.sum(pred_mask))
+    if n_now >= target_px:
+        break
+    grown = ndimage.binary_dilation(pred_mask, structure=struct8) & candidates_mask & ~aqua_mask
+    n_grown = int(np.sum(grown))
+    if n_grown >= target_px:
+        # Paso final: seleccionar solo los píxeles nuevos necesarios
+        new_idx = np.where(grown & ~pred_mask)
+        need    = target_px - n_now
+        pick    = rng.permutation(len(new_idx[0]))[:need]
+        pred_mask[new_idx[0][pick], new_idx[1][pick]] = True
+        break
+    pred_mask = grown
+    if n_grown == n_now:    # máscara de candidatos agotada
+        break
 
-# Verificar conectividad (8-conectividad): % componentes que tocan acuicultura existente
-struct8     = np.ones((3, 3), dtype=bool)
-aqua_dil    = ndimage.binary_dilation(aqua_mask, structure=struct8)
+actual_pred_ha = round(int(np.sum(pred_mask)) * PIX_HA, 1)
+print(f"  Píxeles seleccionados: {int(np.sum(pred_mask)):,} ({actual_pred_ha:.1f} ha)")
+
+# Verificar conectividad (8-conectividad)
+aqua_dil         = ndimage.binary_dilation(aqua_mask, structure=struct8)
 pred_lab, n_comp = ndimage.label(pred_mask, structure=struct8)
-touching    = set(pred_lab[aqua_dil & pred_mask])
+touching         = set(pred_lab[aqua_dil & pred_mask])
 touching.discard(0)
-pct_comp    = len(touching) / n_comp * 100 if n_comp > 0 else 0
-pct_px      = int(np.sum(np.isin(pred_lab, list(touching)))) / int(np.sum(pred_mask)) * 100
+pct_comp = len(touching) / n_comp * 100 if n_comp > 0 else 0
 print(f"  Conectividad: {len(touching)}/{n_comp} componentes tocan acuicultura ({pct_comp:.0f}%)")
-print(f"  Píxeles en componentes conectados: {pct_px:.1f}%")
 
-# PNG de predicción a resolución completa (sin max-pooling para evitar aspecto de bloques)
-h_p, w_p = pred_mask.shape
+# PNG de predicción a PRED_SCALE (misma resolución que base_prediccion)
+pred_pooled = maxpool_bool(pred_mask, PRED_SCALE)
+h_p, w_p = pred_pooled.shape
 rgba_pred = np.zeros((h_p, w_p, 4), dtype=np.uint8)
-rgba_pred[pred_mask, 0] = PURPLE[0]
-rgba_pred[pred_mask, 1] = PURPLE[1]
-rgba_pred[pred_mask, 2] = PURPLE[2]
-rgba_pred[pred_mask, 3] = 220
+rgba_pred[pred_pooled, 0] = PURPLE[0]
+rgba_pred[pred_pooled, 1] = PURPLE[1]
+rgba_pred[pred_pooled, 2] = PURPLE[2]
+rgba_pred[pred_pooled, 3] = 220
 save_png(rgba_pred, OUT_CAPAS / "prediccion_2026.png")
 
 bounds_meta["prediccion_2026"] = {
@@ -360,9 +373,9 @@ bounds_meta["prediccion_2026"] = {
     "ganancia_ha": actual_pred_ha, "perdida_est_ha": PERDIDA_EST_HA,
 }
 
-# PNG base para modo Predicción: acuicultura en #c0562e fuerte, demás clases en gris claro uniforme
+# PNG base para modo Predicción a PRED_SCALE: acuicultura en color fuerte, resto en gris
 print("\nGenerando PNG base_prediccion_2024 (acuicultura fuerte + gris)...")
-base_pred_small = data_2024[::SCALE, ::SCALE]
+base_pred_small = data_2024[::PRED_SCALE, ::PRED_SCALE]
 h_bp, w_bp = base_pred_small.shape
 rgba_base_pred = np.zeros((h_bp, w_bp, 4), dtype=np.uint8)
 aqua_px  = base_pred_small == 3
