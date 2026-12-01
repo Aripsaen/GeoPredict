@@ -20,6 +20,7 @@ export default function MapView({
   setAnio,
   distanciaMax,
   umbralProb,
+  tabActiva,
 }) {
   const mapRef      = useRef(null);
   const mapElRef    = useRef(null);
@@ -230,17 +231,18 @@ export default function MapView({
     mapRef.current.fitBounds(zonaObj.bbox);
   }, [zona, zonas]);
 
-  // ── Overlay de celdas en riesgo ───────────────────────────────────────────
+  // ── Overlay de celdas en riesgo (solo visible en pestaña Vigilancia) ────────
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !grilla) return;
 
     if (riesgoLayerRef.current) {
-      map.removeLayer(riesgoLayerRef.current);
+      map?.removeLayer(riesgoLayerRef.current);
       riesgoLayerRef.current = null;
     }
 
-    const { meta, data } = grilla;
+    if (!map || !grilla || tabActiva !== "vigilancia") return;
+
+    const { meta } = grilla;
     const indices = indicesCeldasRiesgo(grilla, { distanciaMax, umbralProb }, zona ?? null);
     if (indices.length === 0) return;
 
@@ -253,14 +255,20 @@ export default function MapView({
       ctx.fillRect(idx % meta.nCol, Math.floor(idx / meta.nCol), 1, 1);
     }
 
-    const latSur  = meta.latTop + meta.nFila * meta.pasoLat;
-    const lonEste = meta.lonLeft + meta.nCol * meta.pasoLon;
+    // Bounds: los puntos son centros de celda → extender medio paso hacia cada lado
+    const halfLat = meta.pasoLat / 2;   // pasoLat es negativo (norte a sur)
+    const halfLon = meta.pasoLon / 2;
+    const latNor  = meta.latTop  - halfLat;
+    const latSur  = meta.latTop  + meta.nFila * meta.pasoLat + halfLat;
+    const lonOes  = meta.lonLeft - halfLon;
+    const lonEste = meta.lonLeft + meta.nCol  * meta.pasoLon + halfLon;
+
     riesgoLayerRef.current = L.imageOverlay(
       canvas.toDataURL("image/png"),
-      [[latSur, meta.lonLeft], [meta.latTop, lonEste]],
+      [[latSur, lonOes], [latNor, lonEste]],
       { opacity: 1, interactive: false, className: "riesgo-overlay", zIndex: 5 },
     ).addTo(map);
-  }, [grilla, distanciaMax, umbralProb, zona]);
+  }, [grilla, distanciaMax, umbralProb, zona, tabActiva]);
 
   const mostrarBadgeEjemplo = modo === "prediccion";
 
@@ -336,7 +344,7 @@ export default function MapView({
       <ClickPopup info={clickInfo} onClose={() => setClickInfo(null)} />
 
       {/* Leyenda */}
-      <MapLegend modo={modo} />
+      <MapLegend modo={modo} tabActiva={tabActiva} />
 
       {/* Banner de ejemplo en modo predicción */}
       {mostrarBadgeEjemplo && (

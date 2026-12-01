@@ -8,7 +8,7 @@ const CLASES = [
   { codigo: 7, nombre: "Área sin vegetación", color: "#b0a99a" },
 ];
 
-export default function MapLegend({ modo }) {
+export default function MapLegend({ modo, tabActiva }) {
   return (
     <div className="map-legend">
       <h4>COBERTURA</h4>
@@ -28,14 +28,16 @@ export default function MapLegend({ modo }) {
           <span style={{ color: "#7c3fa0", fontWeight: 700 }}>Predicha (ejemplo)</span>
         </div>
       )}
-      <div className="legend-item" style={{ marginTop: 6, paddingTop: 6, borderTop: "1px solid #dce7ea" }}>
-        <span
-          className="legend-swatch"
-          style={{ background: "rgba(210, 40, 40, 0.80)", border: "1px solid #c02020" }}
-          aria-hidden="true"
-        />
-        <span>Zona en riesgo</span>
-      </div>
+      {tabActiva === "vigilancia" && (
+        <div className="legend-item" style={{ marginTop: 6, paddingTop: 6, borderTop: "1px solid #dce7ea" }}>
+          <span
+            className="legend-swatch"
+            style={{ background: "rgba(210, 40, 40, 0.80)", border: "1px solid #c02020" }}
+            aria-hidden="true"
+          />
+          <span>Zona en riesgo</span>
+        </div>
+      )}
     </div>
   );
 }

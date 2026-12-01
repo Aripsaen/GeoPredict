@@ -172,6 +172,7 @@ export default function App() {
           setAnio={setAnio}
           distanciaMax={distanciaMax}
           umbralProb={umbralProb}
+          tabActiva={tabActiva}
         />
 
         <SidePanel
