@@ -317,10 +317,14 @@ candidates_mask = (
 cand_idx   = np.where(candidates_mask)
 cand_dists = dist_acuic_m[cand_idx]
 
-# Desempatar con ruido aleatorio reproducible (evita sesgo espacial por orden de fila)
-rng   = np.random.default_rng(42)
-noise = rng.uniform(0.0, 1.0, size=len(cand_dists))   # < 1 m (sub-píxel)
-order = np.argsort(cand_dists + noise)
+# Ruido espacialmente correlacionado: evita sal-pimienta, genera manchas contiguas
+rng        = np.random.default_rng(42)
+raw_noise  = rng.uniform(0.0, 1.0, size=main_shape).astype(np.float32)
+corr_noise = ndimage.gaussian_filter(raw_noise, sigma=4)
+n_min, n_max = corr_noise.min(), corr_noise.max()
+corr_noise   = (corr_noise - n_min) / (n_max - n_min)
+noise  = corr_noise[cand_idx]
+order  = np.argsort(cand_dists + noise)
 
 target_px = min(int(round(TARGET_GANANCIA_HA / PIX_HA)), len(order))
 rows_sel   = cand_idx[0][order[:target_px]]
@@ -345,6 +349,18 @@ bounds_meta["prediccion_2026"] = {
     "bounds": _bb, "esPrediccion": True, "esEjemplo": True,
     "ganancia_ha": actual_pred_ha, "perdida_est_ha": PERDIDA_EST_HA,
 }
+
+# PNG de acuicultura 2024 para modo predicción (solo clase 3, alta opacidad)
+print("\nGenerando PNG de acuicultura 2024 (solo clase 3)...")
+aqua_2024_small = (data_2024[::SCALE, ::SCALE] == 3)
+h_a, w_a = aqua_2024_small.shape
+rgba_aqua = np.zeros((h_a, w_a, 4), dtype=np.uint8)
+rgba_aqua[aqua_2024_small, 0] = PALETTE[3][0]
+rgba_aqua[aqua_2024_small, 1] = PALETTE[3][1]
+rgba_aqua[aqua_2024_small, 2] = PALETTE[3][2]
+rgba_aqua[aqua_2024_small, 3] = 220
+save_png(rgba_aqua, OUT_CAPAS / "2024_acuicultura.png")
+bounds_meta["2024_acuicultura"] = {"bounds": _bb}
 
 
 # ── 8. GeoJSON de áreas protegidas ────────────────────────────────────────────
@@ -407,14 +423,22 @@ superficie.append({
 })
 
 total_2025 = zs_2025["total"]
-zs_2026 = {}
+zs_2026       = {}
+ganancia_2026 = {}
+perdida_2026  = {}
 for z in ZONAS_DEF:
-    perdida_zona = round(PERDIDA_EST_HA * zone_props2024[z["id"]], 1)
-    zs_2026[z["id"]] = round(zs_2025[z["id"]] + pred_zone_ha[z["id"]] - perdida_zona, 1)
-zs_2026["total"] = round(total_2025 + actual_pred_ha - PERDIDA_EST_HA, 1)
+    perdida_zona          = round(PERDIDA_EST_HA * zone_props2024[z["id"]], 1)
+    ganancia_2026[z["id"]] = pred_zone_ha[z["id"]]
+    perdida_2026[z["id"]]  = perdida_zona
+    zs_2026[z["id"]]       = round(zs_2025[z["id"]] + pred_zone_ha[z["id"]] - perdida_zona, 1)
+ganancia_2026["total"] = actual_pred_ha
+perdida_2026["total"]  = PERDIDA_EST_HA
+zs_2026["total"]       = round(total_2025 + actual_pred_ha - PERDIDA_EST_HA, 1)
 superficie.append({
     "anio": 2026, "esPrediccion": True, "esEjemplo": True,
     "acuicultura_ha": zs_2026, "todasClases": {},
+    "ganancia_ha": ganancia_2026,
+    "perdida_ha":  perdida_2026,
     "nota": (
         f"Ganancia predicha: {actual_pred_ha:.0f} ha "
         f"(candidatos de mayor probabilidad). "

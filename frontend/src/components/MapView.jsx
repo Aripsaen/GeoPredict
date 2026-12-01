@@ -5,7 +5,6 @@ import "leaflet/dist/leaflet.css";
 import { getGrilla, consultarPunto, indicesCeldasRiesgo } from "../services/datos";
 import MapLegend from "./MapLegend";
 import ClickPopup from "./ClickPopup";
-import ExampleBadge from "./ExampleBadge";
 
 function yearsHistoric(capasMeta) {
   if (!capasMeta) return Array.from({ length: 10 }, (_, i) => 2015 + i);
@@ -43,6 +42,7 @@ export default function MapView({
   const zonasGeoJSONRef = useRef(null); // caché del GeoJSON de límites
   const riesgoLayerRef   = useRef(null);
   const aptitudLayerRef  = useRef(null);
+  const aquaLayerRef     = useRef(null);
 
   const [anioComp, setAnioComp]   = useState(2020);
   const [comparar, setComparar]   = useState(false);
@@ -126,25 +126,37 @@ export default function MapView({
     const map = mapRef.current;
     if (!map || !capasMeta) return;
 
-    if (overlayRef.current) { map.removeLayer(overlayRef.current); overlayRef.current = null; }
+    if (overlayRef.current)   { map.removeLayer(overlayRef.current);   overlayRef.current   = null; }
+    if (predOverRef.current)  { map.removeLayer(predOverRef.current);  predOverRef.current  = null; }
+    if (aquaLayerRef.current) { map.removeLayer(aquaLayerRef.current); aquaLayerRef.current = null; }
 
     const yearKey = modo === "historico" ? String(anio) : "2024";
-    const meta = capasMeta[yearKey];
+    const meta    = capasMeta[yearKey];
     if (!meta) return;
 
-    overlayRef.current = L.imageOverlay(`capas/${yearKey}_cobertura.png`, meta.bounds, {
-      opacity: 0.85, interactive: false,
-    }).addTo(map);
-
-    // Capa de predicción superpuesta en modo predicción
-    if (predOverRef.current) { map.removeLayer(predOverRef.current); predOverRef.current = null; }
     if (modo === "prediccion") {
+      // Base atenuada; acuicultura existente y predicha destacan
+      overlayRef.current = L.imageOverlay(`capas/${yearKey}_cobertura.png`, meta.bounds, {
+        opacity: 0.2, interactive: false,
+      }).addTo(map);
+
+      const aquaMeta = capasMeta["2024_acuicultura"];
+      if (aquaMeta) {
+        aquaLayerRef.current = L.imageOverlay("capas/2024_acuicultura.png", aquaMeta.bounds, {
+          opacity: 0.88, interactive: false,
+        }).addTo(map);
+      }
+
       const predMeta = capasMeta["prediccion_2026"];
       if (predMeta) {
         predOverRef.current = L.imageOverlay("capas/prediccion_2026.png", predMeta.bounds, {
           opacity: 0.9, interactive: false,
         }).addTo(map);
       }
+    } else {
+      overlayRef.current = L.imageOverlay(`capas/${yearKey}_cobertura.png`, meta.bounds, {
+        opacity: 0.85, interactive: false,
+      }).addTo(map);
     }
   }, [anio, modo, capasMeta]);
 
@@ -380,7 +392,6 @@ export default function MapView({
               <option value="2027" disabled>2027 — disponible con el modelo nuevo</option>
               <option value="2028" disabled>2028 — disponible con el modelo nuevo</option>
             </select>
-            <ExampleBadge />
           </>
         )}
 

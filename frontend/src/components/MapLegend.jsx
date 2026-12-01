@@ -13,7 +13,11 @@ export default function MapLegend({ modo, tabActiva, capasVis }) {
     <div className="map-legend">
       <h4>COBERTURA</h4>
       {CLASES.map(({ codigo, nombre, color }) => (
-        <div key={codigo} className="legend-item">
+        <div
+          key={codigo}
+          className="legend-item"
+          style={modo === "prediccion" && codigo !== 3 ? { opacity: 0.3 } : {}}
+        >
           <span
             className="legend-swatch"
             style={{ background: color }}

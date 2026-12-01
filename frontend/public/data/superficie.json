@@ -227,13 +227,27 @@
     "esPrediccion": true,
     "esEjemplo": true,
     "acuicultura_ha": {
-      "puna": 33074.6,
-      "naranjal": 11619.2,
-      "yaguachi": 3093.7,
-      "duran": 6472.7,
+      "puna": 33061.8,
+      "naranjal": 11638.1,
+      "yaguachi": 3097.0,
+      "duran": 6465.3,
       "total": 59437.0
     },
     "todasClases": {},
+    "ganancia_ha": {
+      "puna": 539.6,
+      "naranjal": 296.2,
+      "yaguachi": 95.0,
+      "duran": 167.5,
+      "total": 1200.0
+    },
+    "perdida_ha": {
+      "puna": 1396.1,
+      "naranjal": 486.9,
+      "yaguachi": 128.9,
+      "duran": 270.3,
+      "total": 2500.0
+    },
     "nota": "Ganancia predicha: 1200 ha (candidatos de mayor probabilidad). Pérdida estimada: 2500 ha (tendencia histórica, no modelada)."
   }
 ]

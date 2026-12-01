@@ -72,7 +72,9 @@ export default function EstadisticasTab({ zona: zonaTopbar }) {
         : null;
       const diff  = haPrev !== null ? ha - haPrev : null;
       const pct   = haPrev ? ((diff / haPrev) * 100) : null;
-      return { ...entry, ha, diff, pct };
+      const ganancia = entry.ganancia_ha ? (entry.ganancia_ha[zonaFiltro] ?? entry.ganancia_ha.total) : null;
+      const perdida  = entry.perdida_ha  ? (entry.perdida_ha[zonaFiltro]  ?? entry.perdida_ha.total)  : null;
+      return { ...entry, ha, diff, pct, ganancia, perdida };
     });
   }, [superficie, zonaFiltro]);
 
@@ -155,14 +157,28 @@ export default function EstadisticasTab({ zona: zonaTopbar }) {
                 </td>
                 <td><strong>{fmt(f.ha)}</strong></td>
                 <td>
-                  {f.diff !== null ? (
+                  {f.esPrediccion && f.ganancia != null ? (
+                    <div style={{ display: "flex", flexDirection: "column", gap: 1 }}>
+                      <span className="change-positive" style={{ fontSize: 10 }}>
+                        +{fmt(f.ganancia)} ha nuevas (pred.)
+                      </span>
+                      <span className="change-negative" style={{ fontSize: 10 }}>
+                        −{fmt(f.perdida)} ha abandono (est.)
+                      </span>
+                      {f.diff !== null && (
+                        <span style={{ fontSize: 9, color: "var(--text-muted)" }}>
+                          Neto: {fmtCambio(f.diff)}
+                        </span>
+                      )}
+                    </div>
+                  ) : f.diff !== null ? (
                     <span className={f.diff > 0 ? "change-positive" : "change-negative"}>
                       {fmtCambio(f.diff)}
                     </span>
                   ) : "—"}
                 </td>
                 <td style={{ color: "var(--text-muted)", fontSize: 10 }}>
-                  {f.pct !== null ? fmtPct(f.pct) : ""}
+                  {f.esPrediccion ? "" : (f.pct !== null ? fmtPct(f.pct) : "")}
                 </td>
               </tr>
             ))}
