@@ -124,7 +124,7 @@ export default function EstadisticasTab({ zona: zonaTopbar }) {
         <div className="panel-section-title">SUPERFICIE ACUÍCOLA POR AÑO</div>
         {zonaFiltro === "total" && (
           <p style={{ fontSize: 9, color: "var(--text-muted)", marginBottom: 6 }}>
-            * El total incluye zonas fuera de los 4 cantones seleccionables.
+            * El total incluye zonas fuera de las 4 zonas seleccionables.
           </p>
         )}
         <table className="data-table">

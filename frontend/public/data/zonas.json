@@ -20,6 +20,7 @@
         -79.71992
       ]
     ],
+    "nota": "Incluye las islas del estuario que pertenecen a la parroquia",
     "gadm": {
       "layer": 3,
       "field": "NAME_3",

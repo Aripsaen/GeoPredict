@@ -1,6 +1,7 @@
 export default function TopBar({ zonas, zona, setZona, modo, setModo, onExportarPng, onExportarCsv }) {
   const zonaObj     = zonas.find((z) => z.id === zona);
   const fueraDeArea = zonaObj && !zonaObj.enAreaEstudio;
+  const notaZona    = zonaObj?.nota ?? null;
 
   return (
     <header className="topbar">
@@ -28,6 +29,12 @@ export default function TopBar({ zonas, zona, setZona, modo, setModo, onExportar
             ))}
           </select>
         </div>
+
+        {notaZona && (
+          <div className="nota-zona">
+            {notaZona}
+          </div>
+        )}
 
         {fueraDeArea && (
           <div className="aviso-zona" role="alert">

@@ -70,6 +70,7 @@ CLAVE = {
 ZONAS_DEF = [
     {"id": "puna",     "nombre": "Puná",     "tipo": "parroquia",
      "canton_nombre": "Guayaquil",
+     "nota": "Incluye las islas del estuario que pertenecen a la parroquia",
      "gadm_layer": 3, "gadm_field": "NAME_3", "gadm_value": "Puna"},
     {"id": "naranjal", "nombre": "Naranjal", "tipo": "cantón",
      "canton_nombre": "Naranjal",
@@ -507,7 +508,7 @@ for z in ZONAS_DEF:
     poly     = zone_polys[z["id"]]
     centroid = poly.centroid
     b        = poly.bounds  # (minx, miny, maxx, maxy)
-    zonas_out.append({
+    entry = {
         "id":     z["id"],
         "nombre": z["nombre"],
         "tipo":   z["tipo"],
@@ -520,7 +521,10 @@ for z in ZONAS_DEF:
         "gadm": {"layer": z["gadm_layer"],
                  "field": z["gadm_field"],
                  "value": z["gadm_value"]},
-    })
+    }
+    if "nota" in z:
+        entry["nota"] = z["nota"]
+    zonas_out.append(entry)
 
 # Playas: fuera del área, límites aproximados (no tiene GADM en la zona de estudio)
 zonas_out.append({
