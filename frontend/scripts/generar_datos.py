@@ -335,14 +335,24 @@ pred_mask[rows_sel, cols_sel] = True
 actual_pred_ha = round(target_px * PIX_HA, 1)
 print(f"  Píxeles seleccionados: {target_px:,} ({actual_pred_ha:.1f} ha)")
 
-# PNG con max-pooling (preserva píxeles aislados)
-pred_pooled = maxpool_bool(pred_mask, SCALE)
-h, w = pred_pooled.shape
-rgba_pred = np.zeros((h, w, 4), dtype=np.uint8)
-rgba_pred[pred_pooled, 0] = PURPLE[0]
-rgba_pred[pred_pooled, 1] = PURPLE[1]
-rgba_pred[pred_pooled, 2] = PURPLE[2]
-rgba_pred[pred_pooled, 3] = 220
+# Verificar conectividad (8-conectividad): % componentes que tocan acuicultura existente
+struct8     = np.ones((3, 3), dtype=bool)
+aqua_dil    = ndimage.binary_dilation(aqua_mask, structure=struct8)
+pred_lab, n_comp = ndimage.label(pred_mask, structure=struct8)
+touching    = set(pred_lab[aqua_dil & pred_mask])
+touching.discard(0)
+pct_comp    = len(touching) / n_comp * 100 if n_comp > 0 else 0
+pct_px      = int(np.sum(np.isin(pred_lab, list(touching)))) / int(np.sum(pred_mask)) * 100
+print(f"  Conectividad: {len(touching)}/{n_comp} componentes tocan acuicultura ({pct_comp:.0f}%)")
+print(f"  Píxeles en componentes conectados: {pct_px:.1f}%")
+
+# PNG de predicción a resolución completa (sin max-pooling para evitar aspecto de bloques)
+h_p, w_p = pred_mask.shape
+rgba_pred = np.zeros((h_p, w_p, 4), dtype=np.uint8)
+rgba_pred[pred_mask, 0] = PURPLE[0]
+rgba_pred[pred_mask, 1] = PURPLE[1]
+rgba_pred[pred_mask, 2] = PURPLE[2]
+rgba_pred[pred_mask, 3] = 220
 save_png(rgba_pred, OUT_CAPAS / "prediccion_2026.png")
 
 bounds_meta["prediccion_2026"] = {
@@ -350,17 +360,19 @@ bounds_meta["prediccion_2026"] = {
     "ganancia_ha": actual_pred_ha, "perdida_est_ha": PERDIDA_EST_HA,
 }
 
-# PNG de acuicultura 2024 para modo predicción (solo clase 3, alta opacidad)
-print("\nGenerando PNG de acuicultura 2024 (solo clase 3)...")
-aqua_2024_small = (data_2024[::SCALE, ::SCALE] == 3)
-h_a, w_a = aqua_2024_small.shape
-rgba_aqua = np.zeros((h_a, w_a, 4), dtype=np.uint8)
-rgba_aqua[aqua_2024_small, 0] = PALETTE[3][0]
-rgba_aqua[aqua_2024_small, 1] = PALETTE[3][1]
-rgba_aqua[aqua_2024_small, 2] = PALETTE[3][2]
-rgba_aqua[aqua_2024_small, 3] = 220
-save_png(rgba_aqua, OUT_CAPAS / "2024_acuicultura.png")
-bounds_meta["2024_acuicultura"] = {"bounds": _bb}
+# PNG base para modo Predicción: acuicultura en #c0562e fuerte, demás clases en gris claro uniforme
+print("\nGenerando PNG base_prediccion_2024 (acuicultura fuerte + gris)...")
+base_pred_small = data_2024[::SCALE, ::SCALE]
+h_bp, w_bp = base_pred_small.shape
+rgba_base_pred = np.zeros((h_bp, w_bp, 4), dtype=np.uint8)
+aqua_px  = base_pred_small == 3
+other_px = (base_pred_small != 3) & (base_pred_small != 255) & (base_pred_small != 0)
+rgba_base_pred[aqua_px,  0], rgba_base_pred[aqua_px,  1], rgba_base_pred[aqua_px,  2] = 192, 86,  46
+rgba_base_pred[aqua_px,  3] = 220
+rgba_base_pred[other_px, 0], rgba_base_pred[other_px, 1], rgba_base_pred[other_px, 2] = 217, 222, 224
+rgba_base_pred[other_px, 3] = 150
+save_png(rgba_base_pred, OUT_CAPAS / "base_prediccion_2024.png")
+bounds_meta["base_prediccion_2024"] = {"bounds": bounds_meta["2024"]["bounds"]}
 
 
 # ── 8. GeoJSON de áreas protegidas ────────────────────────────────────────────
