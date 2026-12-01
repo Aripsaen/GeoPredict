@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
-import { getGrilla, consultarPunto } from "../services/datos";
+import { getGrilla, consultarPunto, indicesCeldasRiesgo } from "../services/datos";
 import MapLegend from "./MapLegend";
 import ClickPopup from "./ClickPopup";
 import ExampleBadge from "./ExampleBadge";
@@ -18,6 +18,8 @@ export default function MapView({
   exportRef,
   anio,
   setAnio,
+  distanciaMax,
+  umbralProb,
 }) {
   const mapRef      = useRef(null);
   const mapElRef    = useRef(null);
@@ -34,6 +36,7 @@ export default function MapView({
   const protRef         = useRef(null);
   const zonaLayerRef    = useRef(null);
   const zonasGeoJSONRef = useRef(null); // caché del GeoJSON de límites
+  const riesgoLayerRef  = useRef(null);
 
   const [anioComp, setAnioComp]   = useState(2020);
   const [comparar, setComparar]   = useState(false);
@@ -227,6 +230,38 @@ export default function MapView({
     mapRef.current.fitBounds(zonaObj.bbox);
   }, [zona, zonas]);
 
+  // ── Overlay de celdas en riesgo ───────────────────────────────────────────
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !grilla) return;
+
+    if (riesgoLayerRef.current) {
+      map.removeLayer(riesgoLayerRef.current);
+      riesgoLayerRef.current = null;
+    }
+
+    const { meta, data } = grilla;
+    const indices = indicesCeldasRiesgo(grilla, { distanciaMax, umbralProb }, zona ?? null);
+    if (indices.length === 0) return;
+
+    const canvas = document.createElement("canvas");
+    canvas.width  = meta.nCol;
+    canvas.height = meta.nFila;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "rgba(210, 40, 40, 0.80)";
+    for (const idx of indices) {
+      ctx.fillRect(idx % meta.nCol, Math.floor(idx / meta.nCol), 1, 1);
+    }
+
+    const latSur  = meta.latTop + meta.nFila * meta.pasoLat;
+    const lonEste = meta.lonLeft + meta.nCol * meta.pasoLon;
+    riesgoLayerRef.current = L.imageOverlay(
+      canvas.toDataURL("image/png"),
+      [[latSur, meta.lonLeft], [meta.latTop, lonEste]],
+      { opacity: 1, interactive: false, className: "riesgo-overlay", zIndex: 5 },
+    ).addTo(map);
+  }, [grilla, distanciaMax, umbralProb, zona]);
+
   const mostrarBadgeEjemplo = modo === "prediccion";
 
   return (
@@ -270,10 +305,12 @@ export default function MapView({
           </>
         ) : (
           <>
-            <label>Predicción</label>
-            <strong style={{ fontSize: 13, color: "var(--navy)", fontWeight: 800 }}>
-              2026
-            </strong>
+            <label htmlFor="anio-pred">Año de predicción</label>
+            <select id="anio-pred" value="2026" onChange={() => {}}>
+              <option value="2026">2026</option>
+              <option value="2027" disabled>2027 — disponible con el modelo nuevo</option>
+              <option value="2028" disabled>2028 — disponible con el modelo nuevo</option>
+            </select>
             <ExampleBadge />
           </>
         )}

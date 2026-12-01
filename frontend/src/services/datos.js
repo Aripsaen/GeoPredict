@@ -83,28 +83,41 @@ export function nombreClase(codigo) {
   );
 }
 
+function pasaFiltroRiesgo(punto, distanciaMax, umbralProb, zoneCode) {
+  if (!punto) return false;
+  const [cls, prot, , , distManglar, distProt, prob, cellZone] = punto;
+  if (cls === 3) return false;
+  if (prot === 1) return false;
+  if (Math.min(distManglar, distProt) > distanciaMax) return false;
+  if (prob < umbralProb) return false;
+  if (zoneCode && cellZone !== zoneCode) return false;
+  return true;
+}
+
 /**
  * Calcula hectáreas en riesgo: píxeles fuera de AP, con distancia a manglar o AP
  * menor al umbral y probabilidad mínima. Si se pasa zonaObj, filtra por zoneId
  * almacenado en la grilla (correspondencia exacta con polígono GADM).
- * @param {object} grilla - resultado de getGrilla()
- * @param {{distanciaMax: number, umbralProb: number}} filtros
- * @param {object|null} zonaObj - objeto zona con propiedad id, o null para toda el área
  */
 export function calcularHaRiesgo(grilla, { distanciaMax, umbralProb }, zonaObj = null) {
-  const GRID_HA   = 10 * 10 * PIX_HA;
-  const zoneCode  = zonaObj ? (ZONE_CODE[zonaObj.id] ?? 0) : 0;
-
+  const GRID_HA  = 10 * 10 * PIX_HA;
+  const zoneCode = zonaObj ? (ZONE_CODE[zonaObj.id] ?? 0) : 0;
   let count = 0;
   for (const punto of grilla.data) {
-    if (!punto) continue;
-    const [cls, prot, , , distManglar, distProt, prob, zoneId] = punto;
-    if (cls === 3) continue;
-    if (prot === 1) continue;
-    if (Math.min(distManglar, distProt) > distanciaMax) continue;
-    if (prob < umbralProb) continue;
-    if (zoneCode && zoneId !== zoneCode) continue;
-    count++;
+    if (pasaFiltroRiesgo(punto, distanciaMax, umbralProb, zoneCode)) count++;
   }
   return Math.round(count * GRID_HA);
+}
+
+/**
+ * Devuelve los índices en grilla.data de las celdas que superan el umbral.
+ * Se usa para dibujar el overlay de riesgo en el mapa.
+ */
+export function indicesCeldasRiesgo(grilla, { distanciaMax, umbralProb }, zonaId = null) {
+  const zoneCode = zonaId ? (ZONE_CODE[zonaId] ?? 0) : 0;
+  const indices = [];
+  for (let i = 0; i < grilla.data.length; i++) {
+    if (pasaFiltroRiesgo(grilla.data[i], distanciaMax, umbralProb, zoneCode)) indices.push(i);
+  }
+  return indices;
 }

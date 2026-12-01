@@ -29,11 +29,12 @@ const AP_DATA = [
   },
 ];
 
-export default function VigilanciaTab({ capasVis, setCapasVis, zona, zonas }) {
-  const [distanciaMax, setDistanciaMax] = useState(500);
-  const [umbralProb,   setUmbralProb]   = useState(0.2);
-  const [grilla, setGrilla]             = useState(null);
-  const [cargando, setCargando]         = useState(true);
+export default function VigilanciaTab({
+  capasVis, setCapasVis, zona, zonas,
+  distanciaMax, setDistanciaMax, umbralProb, setUmbralProb,
+}) {
+  const [grilla, setGrilla]   = useState(null);
+  const [cargando, setCargando] = useState(true);
 
   useEffect(() => {
     getGrilla()

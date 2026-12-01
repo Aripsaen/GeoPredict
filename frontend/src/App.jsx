@@ -17,9 +17,11 @@ export default function App() {
   const [capasMeta, setCapasMeta] = useState(null);
   const [zona,      setZona]      = useState(null);
   const [modo,      setModo]      = useState("historico");
-  const [anio,      setAnio]      = useState(2024);
-  const [tabActiva, setTabActiva] = useState("estadisticas");
-  const [capasVis,  setCapasVis]  = useState({ manglar: false, areasProtegidas: false });
+  const [anio,          setAnio]          = useState(2024);
+  const [tabActiva,     setTabActiva]     = useState("estadisticas");
+  const [capasVis,      setCapasVis]      = useState({ manglar: false, areasProtegidas: false });
+  const [distanciaMax,  setDistanciaMax]  = useState(500);
+  const [umbralProb,    setUmbralProb]    = useState(0.2);
 
   const mapRef = useRef(null);  // referencia al div del mapa para exportar
 
@@ -168,6 +170,8 @@ export default function App() {
           exportRef={mapRef}
           anio={anio}
           setAnio={setAnio}
+          distanciaMax={distanciaMax}
+          umbralProb={umbralProb}
         />
 
         <SidePanel
@@ -177,6 +181,10 @@ export default function App() {
           zonas={zonas}
           capasVis={capasVis}
           setCapasVis={setCapasVis}
+          distanciaMax={distanciaMax}
+          setDistanciaMax={setDistanciaMax}
+          umbralProb={umbralProb}
+          setUmbralProb={setUmbralProb}
         />
       </div>
 

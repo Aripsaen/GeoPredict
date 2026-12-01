@@ -15,6 +15,10 @@ export default function SidePanel({
   zonas,
   capasVis,
   setCapasVis,
+  distanciaMax,
+  setDistanciaMax,
+  umbralProb,
+  setUmbralProb,
 }) {
   return (
     <aside className="side-panel">
@@ -40,6 +44,10 @@ export default function SidePanel({
             setCapasVis={setCapasVis}
             zona={zona}
             zonas={zonas}
+            distanciaMax={distanciaMax}
+            setDistanciaMax={setDistanciaMax}
+            umbralProb={umbralProb}
+            setUmbralProb={setUmbralProb}
           />
         )}
         {tabActiva === "modelo"       && <ModeloTab />}
