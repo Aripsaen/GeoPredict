@@ -37,7 +37,8 @@ export default function MapView({
   const protRef         = useRef(null);
   const zonaLayerRef    = useRef(null);
   const zonasGeoJSONRef = useRef(null); // caché del GeoJSON de límites
-  const riesgoLayerRef  = useRef(null);
+  const riesgoLayerRef   = useRef(null);
+  const aptitudLayerRef  = useRef(null);
 
   const [anioComp, setAnioComp]   = useState(2020);
   const [comparar, setComparar]   = useState(false);
@@ -231,6 +232,57 @@ export default function MapView({
     mapRef.current.fitBounds(zonaObj.bbox);
   }, [zona, zonas]);
 
+  // ── Overlay de aptitud / probabilidad ────────────────────────────────────────
+  useEffect(() => {
+    const map = mapRef.current;
+
+    if (aptitudLayerRef.current) {
+      map?.removeLayer(aptitudLayerRef.current);
+      aptitudLayerRef.current = null;
+    }
+
+    if (!map || !grilla || !capasVis.aptitud) return;
+
+    const { meta, data } = grilla;
+    const canvas = document.createElement("canvas");
+    canvas.width  = meta.nCol;
+    canvas.height = meta.nFila;
+    const ctx = canvas.getContext("2d");
+    const img = ctx.createImageData(meta.nCol, meta.nFila);
+
+    for (let i = 0; i < data.length; i++) {
+      const p = data[i];
+      if (!p) continue;
+      const [cls, prot, , , , , prob] = p;
+      if (cls === 3) continue;  // ya es acuicultura
+      const alpha = prot === 1
+        ? 0  // AP: no apta → transparente (el ClickPopup ya informa)
+        : prob < 0.05 ? 0 : Math.round(40 + 190 * Math.min(prob / 0.6, 1));
+      if (alpha === 0) continue;
+      const row = Math.floor(i / meta.nCol);
+      const col = i % meta.nCol;
+      const px  = (row * meta.nCol + col) * 4;
+      img.data[px]     = 230;
+      img.data[px + 1] = Math.round(200 * (1 - Math.min(prob / 0.5, 1)));
+      img.data[px + 2] = 0;
+      img.data[px + 3] = alpha;
+    }
+    ctx.putImageData(img, 0, 0);
+
+    const halfLat = meta.pasoLat / 2;
+    const halfLon = meta.pasoLon / 2;
+    const latNor  = meta.latTop  - halfLat;
+    const latSur  = meta.latTop  + (meta.nFila - 1) * meta.pasoLat + halfLat;
+    const lonOes  = meta.lonLeft - halfLon;
+    const lonEste = meta.lonLeft + (meta.nCol  - 1) * meta.pasoLon + halfLon;
+
+    aptitudLayerRef.current = L.imageOverlay(
+      canvas.toDataURL("image/png"),
+      [[latSur, lonOes], [latNor, lonEste]],
+      { opacity: 1, interactive: false, className: "riesgo-overlay", zIndex: 4 },
+    ).addTo(map);
+  }, [grilla, capasVis.aptitud]);
+
   // ── Overlay de celdas en riesgo (solo visible en pestaña Vigilancia) ────────
   useEffect(() => {
     const map = mapRef.current;
@@ -344,7 +396,7 @@ export default function MapView({
       <ClickPopup info={clickInfo} onClose={() => setClickInfo(null)} />
 
       {/* Leyenda */}
-      <MapLegend modo={modo} tabActiva={tabActiva} />
+      <MapLegend modo={modo} tabActiva={tabActiva} capasVis={capasVis} />
 
       {/* Banner de ejemplo en modo predicción */}
       {mostrarBadgeEjemplo && (

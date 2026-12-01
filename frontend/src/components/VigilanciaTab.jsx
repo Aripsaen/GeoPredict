@@ -66,6 +66,12 @@ export default function VigilanciaTab({
         <div className="panel-section-title">CAPAS DE VIGILANCIA</div>
 
         <ToggleRow
+          label="Aptitud (probabilidad)"
+          detalle="Probabilidad de conversión a acuicultura por celda (datos de ejemplo)"
+          activo={capasVis.aptitud}
+          onChange={(v) => setCapasVis((c) => ({ ...c, aptitud: v }))}
+        />
+        <ToggleRow
           label="Manglar"
           detalle="Cobertura de manglar (año 2024)"
           activo={capasVis.manglar}

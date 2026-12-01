@@ -19,7 +19,7 @@ export default function App() {
   const [modo,      setModo]      = useState("historico");
   const [anio,          setAnio]          = useState(2024);
   const [tabActiva,     setTabActiva]     = useState("estadisticas");
-  const [capasVis,      setCapasVis]      = useState({ manglar: false, areasProtegidas: false });
+  const [capasVis,      setCapasVis]      = useState({ manglar: false, areasProtegidas: false, aptitud: false });
   const [distanciaMax,  setDistanciaMax]  = useState(500);
   const [umbralProb,    setUmbralProb]    = useState(0.2);
 
