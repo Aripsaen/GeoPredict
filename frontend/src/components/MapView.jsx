@@ -16,6 +16,8 @@ export default function MapView({
   zona,
   zonas,
   exportRef,
+  anio,
+  setAnio,
 }) {
   const mapRef      = useRef(null);
   const mapElRef    = useRef(null);
@@ -33,7 +35,6 @@ export default function MapView({
   const zonaLayerRef    = useRef(null);
   const zonasGeoJSONRef = useRef(null); // caché del GeoJSON de límites
 
-  const [anio, setAnio]           = useState(2024);
   const [anioComp, setAnioComp]   = useState(2020);
   const [comparar, setComparar]   = useState(false);
   const [clickInfo, setClickInfo] = useState(null);

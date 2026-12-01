@@ -248,7 +248,7 @@ for year in YEARS:
     for z in ZONAS_DEF:
         n = int(np.sum((curr == 3) & zone_masks[z["id"]]))
         zone_ha[z["id"]] = round(n * PIX_HA, 1)
-    zone_ha["total"] = round(areas_por_anio[year].get(3, 0), 1)
+    zone_ha["total"] = round(int(np.sum(curr == 3)) * PIX_HA, 1)
     zone_surfaces[year] = zone_ha
 
     # Conversiones (pares consecutivos)

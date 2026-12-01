@@ -7,11 +7,17 @@ import TopBar    from "./components/TopBar";
 import MapView   from "./components/MapView";
 import SidePanel from "./components/SidePanel";
 
+function localDateStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 export default function App() {
   const [zonas,     setZonas]     = useState([]);
   const [capasMeta, setCapasMeta] = useState(null);
   const [zona,      setZona]      = useState(null);
   const [modo,      setModo]      = useState("historico");
+  const [anio,      setAnio]      = useState(2024);
   const [tabActiva, setTabActiva] = useState("estadisticas");
   const [capasVis,  setCapasVis]  = useState({ manglar: false, areasProtegidas: false });
 
@@ -32,20 +38,55 @@ export default function App() {
   };
 
   async function handleExportarPng() {
-    if (mapRef.current) {
-      try {
-        const canvas = await html2canvas(mapRef.current, {
-          useCORS: true, allowTaint: false,
-          backgroundColor: "#eef5f7", scale: 1.5, logging: false,
-        });
-        const link = document.createElement("a");
-        link.download = `geopredict_mapa_${modo}_${new Date().toISOString().slice(0, 10)}.png`;
-        link.href = canvas.toDataURL("image/png");
-        link.click();
-      } catch {
-        window.print();
-      }
-    } else {
+    if (!mapRef.current) { window.print(); return; }
+    try {
+      const canvas = await html2canvas(mapRef.current, {
+        useCORS: true, allowTaint: false,
+        backgroundColor: "#eef5f7", scale: 1.5, logging: false,
+        ignoreElements: (el) => {
+          if (!el.classList) return false;
+          return el.classList.contains("map-year-bar") ||
+                 el.classList.contains("leaflet-control-zoom") ||
+                 el.classList.contains("example-banner") ||
+                 el.classList.contains("click-popup");
+        },
+      });
+
+      const HEADER_H = 70;
+      const final = document.createElement("canvas");
+      final.width  = canvas.width;
+      final.height = canvas.height + HEADER_H;
+      const ctx = final.getContext("2d");
+
+      ctx.fillStyle = "#123c5a";
+      ctx.fillRect(0, 0, final.width, HEADER_H);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 22px system-ui, sans-serif";
+      ctx.fillText("GeoPredict", 20, 26);
+      ctx.fillStyle = "#8bbcc5";
+      ctx.font = "13px system-ui, sans-serif";
+      ctx.fillText("Expansión acuícola · Golfo de Guayaquil", 20, 46);
+
+      const zonaNombre = zona ? (zonas.find((z) => z.id === zona)?.nombre ?? zona) : "Toda el área";
+      const anoLabel   = modo === "prediccion" ? "Predicción 2026 · datos de ejemplo" : `Histórico ${anio}`;
+      const infoLine   = `${zonaNombre} · ${anoLabel}`;
+      const dateLine   = `Exportado el ${new Date().toLocaleDateString("es-EC")}`;
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "15px system-ui, sans-serif";
+      ctx.fillText(infoLine, final.width - ctx.measureText(infoLine).width - 20, 26);
+      ctx.fillStyle = "#8bbcc5";
+      ctx.font = "12px system-ui, sans-serif";
+      ctx.fillText(dateLine, final.width - ctx.measureText(dateLine).width - 20, 46);
+
+      ctx.drawImage(canvas, 0, HEADER_H);
+
+      const link = document.createElement("a");
+      link.download = `geopredict_mapa_${modo}_${localDateStr()}.png`;
+      link.href = final.toDataURL("image/png");
+      link.click();
+    } catch {
       window.print();
     }
   }
@@ -96,7 +137,7 @@ export default function App() {
       const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });
       const url  = URL.createObjectURL(blob);
       const link = document.createElement("a");
-      link.download = `geopredict_datos_${new Date().toISOString().slice(0, 10)}.csv`;
+      link.download = `geopredict_datos_${localDateStr()}.csv`;
       link.href = url;
       link.click();
       URL.revokeObjectURL(url);
@@ -125,6 +166,8 @@ export default function App() {
           zona={zona}
           zonas={zonas}
           exportRef={mapRef}
+          anio={anio}
+          setAnio={setAnio}
         />
 
         <SidePanel
