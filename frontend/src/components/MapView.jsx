@@ -25,11 +25,13 @@ export default function MapView({
   const map2ElRef   = useRef(null);
 
   // Capas actuales
-  const overlayRef  = useRef(null);
-  const overlay2Ref = useRef(null);
-  const predOverRef = useRef(null);
-  const manglRef    = useRef(null);
-  const protRef     = useRef(null);
+  const overlayRef      = useRef(null);
+  const overlay2Ref     = useRef(null);
+  const predOverRef     = useRef(null);
+  const manglRef        = useRef(null);
+  const protRef         = useRef(null);
+  const zonaLayerRef    = useRef(null);
+  const zonasGeoJSONRef = useRef(null); // caché del GeoJSON de límites
 
   const [anio, setAnio]           = useState(2024);
   const [anioComp, setAnioComp]   = useState(2020);
@@ -186,6 +188,35 @@ export default function MapView({
         .catch(console.error);
     }
   }, [capasVis, capasMeta]);
+
+  // ── Límite de zona (GeoJSON simplificado) ─────────────────────────────────
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    if (zonaLayerRef.current) {
+      map.removeLayer(zonaLayerRef.current);
+      zonaLayerRef.current = null;
+    }
+    if (!zona) return;
+
+    const draw = (gj) => {
+      const feat = gj.features.find((f) => f.properties.id === zona);
+      if (!feat || !mapRef.current) return;
+      zonaLayerRef.current = L.geoJSON(feat, {
+        style: { color: "#123c5a", weight: 2.5, dashArray: "8 5", fillOpacity: 0, opacity: 0.85 },
+      }).addTo(mapRef.current);
+    };
+
+    if (zonasGeoJSONRef.current) {
+      draw(zonasGeoJSONRef.current);
+    } else {
+      fetch("capas/zonas_limites.geojson")
+        .then((r) => r.json())
+        .then((gj) => { zonasGeoJSONRef.current = gj; draw(gj); })
+        .catch(console.error);
+    }
+  }, [zona]);
 
   // ── Fit de zoom al cambiar zona ────────────────────────────────────────────
   useEffect(() => {

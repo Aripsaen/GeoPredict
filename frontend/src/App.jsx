@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import "./index.css";
 import html2canvas from "html2canvas";
 
-import { getZonas, getCapasMeta, getSuperficie, getConversiones } from "./services/datos";
+import { getZonas, getCapasMeta, getSuperficie, getConversiones, getModelo } from "./services/datos";
 import TopBar    from "./components/TopBar";
 import MapView   from "./components/MapView";
 import SidePanel from "./components/SidePanel";
@@ -22,20 +22,24 @@ export default function App() {
     getCapasMeta().then(setCapasMeta).catch(console.error);
   }, []);
 
-  async function handleExportar() {
-    // Intentar con html2canvas; fallback a window.print()
+  const NOMBRES_CLASE = {
+    bosque:            "Bosque",
+    formacionNatural:  "Formación natural",
+    agua:              "Agua",
+    manglar:           "Manglar",
+    agricultura:       "Agricultura",
+    sinVegetacion:     "Área sin vegetación",
+  };
+
+  async function handleExportarPng() {
     if (mapRef.current) {
       try {
         const canvas = await html2canvas(mapRef.current, {
-          useCORS: true,
-          allowTaint: false,
-          backgroundColor: "#eef5f7",
-          scale: 1.5,
-          logging: false,
+          useCORS: true, allowTaint: false,
+          backgroundColor: "#eef5f7", scale: 1.5, logging: false,
         });
-
         const link = document.createElement("a");
-        link.download = `geopredict_${modo}_${new Date().toISOString().slice(0, 10)}.png`;
+        link.download = `geopredict_mapa_${modo}_${new Date().toISOString().slice(0, 10)}.png`;
         link.href = canvas.toDataURL("image/png");
         link.click();
       } catch {
@@ -44,23 +48,24 @@ export default function App() {
     } else {
       window.print();
     }
-
-    // Exportar CSV de estadísticas
-    await exportarCSV();
   }
 
-  async function exportarCSV() {
+  async function handleExportarCsv() {
     try {
-      const [superficie, conversiones] = await Promise.all([
+      const [superficie, conversiones, modeloData] = await Promise.all([
         getSuperficie(),
         getConversiones(),
+        getModelo(),
       ]);
 
-      const zonaLabel = zona ?? "total";
+      const zonaLabel  = zona ?? "total";
+      const zonaNombre = zona ? (zonas.find((z) => z.id === zona)?.nombre ?? zona) : "Toda el área";
+      const fecha      = new Date().toLocaleDateString("es-EC");
+
       const filas = [
         ["GeoPredict — Exportación de datos"],
-        [`Zona: ${zona ? zonas.find((z) => z.id === zona)?.nombre ?? zona : "Toda el área"}`],
-        [`Modo: ${modo}  |  Fecha: ${new Date().toLocaleDateString("es-EC")}`],
+        [`Zona: ${zonaNombre}`],
+        [`Modo: ${modo}  |  Fecha: ${fecha}`],
         [""],
         ["SUPERFICIE ACUÍCOLA POR AÑO"],
         ["Año", "Hectáreas", "Cambio (ha)", "Es ejemplo"],
@@ -73,17 +78,21 @@ export default function App() {
           return [entry.anio, ha.toFixed(1), diff, entry.esEjemplo ? "Sí" : "No"];
         }),
         [""],
-        ["CONVERSIONES A ACUICULTURA POR CLASE"],
+        ["CONVERSIONES A ACUICULTURA POR CLASE DE ORIGEN"],
         ["Periodo", "Clase de origen", "Hectáreas"],
         ...conversiones.flatMap((conv) => {
           const src = zonaLabel === "total" ? conv.clases : (conv.zonas[zonaLabel] ?? conv.clases);
           return Object.entries(src)
             .filter(([k]) => k !== "total")
-            .map(([cls, ha]) => [conv.periodo, cls, ha.toFixed(1)]);
+            .map(([cls, ha]) => [conv.periodo, NOMBRES_CLASE[cls] ?? cls, ha.toFixed(1)]);
         }),
+        [""],
+        ["FACTORES DEL MODELO"],
+        ["Factor", "Descripción"],
+        ...(modeloData?.factores ?? []).map((f) => [f.nombre, f.descripcion]),
       ];
 
-      const csv = filas.map((r) => r.join(",")).join("\n");
+      const csv  = filas.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
       const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });
       const url  = URL.createObjectURL(blob);
       const link = document.createElement("a");
@@ -104,7 +113,8 @@ export default function App() {
         setZona={setZona}
         modo={modo}
         setModo={setModo}
-        onExportar={handleExportar}
+        onExportarPng={handleExportarPng}
+        onExportarCsv={handleExportarCsv}
       />
 
       <div className="main-layout">

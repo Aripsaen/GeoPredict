@@ -1,5 +1,5 @@
-export default function TopBar({ zonas, zona, setZona, modo, setModo, onExportar }) {
-  const zonaObj = zonas.find((z) => z.id === zona);
+export default function TopBar({ zonas, zona, setZona, modo, setModo, onExportarPng, onExportarCsv }) {
+  const zonaObj     = zonas.find((z) => z.id === zona);
   const fueraDeArea = zonaObj && !zonaObj.enAreaEstudio;
 
   return (
@@ -23,7 +23,7 @@ export default function TopBar({ zonas, zona, setZona, modo, setModo, onExportar
             <option value="">Toda el área</option>
             {zonas.map((z) => (
               <option key={z.id} value={z.id}>
-                {z.nombre} {z.limitesAproximados ? "(aprox.)" : ""}
+                {z.nombre}{z.limitesAproximados ? " (aprox.)" : ""}
               </option>
             ))}
           </select>
@@ -51,9 +51,14 @@ export default function TopBar({ zonas, zona, setZona, modo, setModo, onExportar
         </div>
       </div>
 
-      <button className="btn-exportar" onClick={onExportar}>
-        Exportar
-      </button>
+      <div className="export-buttons">
+        <button className="btn-exportar" onClick={onExportarPng} title="Exportar imagen del mapa">
+          Imagen
+        </button>
+        <button className="btn-exportar secondary" onClick={onExportarCsv} title="Exportar tabla de datos">
+          CSV
+        </button>
+      </div>
     </header>
   );
 }

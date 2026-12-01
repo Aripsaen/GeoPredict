@@ -42,10 +42,13 @@ export async function getGrilla() {
   return _grillaCached;
 }
 
+// Mapeo de id de zona al código entero en la grilla (debe coincidir con ZONE_CODES del script)
+const ZONE_CODE = { puna: 1, naranjal: 2, yaguachi: 3, duran: 4 };
+
 /**
  * Busca el punto de la grilla más cercano a (lat, lon).
  * Devuelve null si está fuera del área de estudio.
- * El array devuelto es: [clase, enAreaProt, enManglar, distAcuic_m, distManglar_m, distAreaProt_m, prob]
+ * El array devuelto es: [cls, enAreaProt, enManglar, distAcuic_m, distManglar_m, distAreaProt_m, prob, zoneId]
  */
 export function consultarPunto(grilla, lat, lon) {
   const { meta, data } = grilla;
@@ -81,38 +84,27 @@ export function nombreClase(codigo) {
 }
 
 /**
- * Calcula hectáreas en riesgo: pixeles fuera de AP, con distancia a manglar o AP
- * menor al umbral y probabilidad mínima. Si se pasa zonaObj, solo cuenta celdas
- * dentro del bbox de la zona.
+ * Calcula hectáreas en riesgo: píxeles fuera de AP, con distancia a manglar o AP
+ * menor al umbral y probabilidad mínima. Si se pasa zonaObj, filtra por zoneId
+ * almacenado en la grilla (correspondencia exacta con polígono GADM).
  * @param {object} grilla - resultado de getGrilla()
  * @param {{distanciaMax: number, umbralProb: number}} filtros
- * @param {object|null} zonaObj - objeto zona con propiedad bbox, o null para toda el área
+ * @param {object|null} zonaObj - objeto zona con propiedad id, o null para toda el área
  */
 export function calcularHaRiesgo(grilla, { distanciaMax, umbralProb }, zonaObj = null) {
-  const { meta, data } = grilla;
-  const GRID_HA = 10 * 10 * PIX_HA;
-
-  let r0 = 0, r1 = meta.nFila, c0 = 0, c1 = meta.nCol;
-  if (zonaObj?.bbox) {
-    const [[latS, lonW], [latN, lonE]] = zonaObj.bbox;
-    r0 = Math.max(0,          Math.floor((latN - meta.latTop)  / meta.pasoLat));
-    r1 = Math.min(meta.nFila, Math.ceil( (latS - meta.latTop)  / meta.pasoLat) + 1);
-    c0 = Math.max(0,          Math.floor((lonW - meta.lonLeft) / meta.pasoLon));
-    c1 = Math.min(meta.nCol,  Math.ceil( (lonE - meta.lonLeft) / meta.pasoLon) + 1);
-  }
+  const GRID_HA   = 10 * 10 * PIX_HA;
+  const zoneCode  = zonaObj ? (ZONE_CODE[zonaObj.id] ?? 0) : 0;
 
   let count = 0;
-  for (let r = r0; r < r1; r++) {
-    for (let c = c0; c < c1; c++) {
-      const punto = data[r * meta.nCol + c];
-      if (!punto) continue;
-      const [cls, prot, , , distManglar, distProt, prob] = punto;
-      if (cls === 3) continue;
-      if (prot === 1) continue;
-      if (Math.min(distManglar, distProt) > distanciaMax) continue;
-      if (prob < umbralProb) continue;
-      count++;
-    }
+  for (const punto of grilla.data) {
+    if (!punto) continue;
+    const [cls, prot, , , distManglar, distProt, prob, zoneId] = punto;
+    if (cls === 3) continue;
+    if (prot === 1) continue;
+    if (Math.min(distManglar, distProt) > distanciaMax) continue;
+    if (prob < umbralProb) continue;
+    if (zoneCode && zoneId !== zoneCode) continue;
+    count++;
   }
   return Math.round(count * GRID_HA);
 }

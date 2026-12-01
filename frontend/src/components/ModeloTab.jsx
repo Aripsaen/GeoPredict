@@ -18,9 +18,14 @@ export default function ModeloTab() {
 
   return (
     <div>
-      {/* Aviso sobre modelo en uso */}
-      <div className="model-note">
-        ℹ️ {modelo.nota}
+      {/* Resumen no técnico */}
+      <div className="panel-section">
+        <p style={{ fontSize: 13, color: "var(--text-primary)", lineHeight: 1.65, fontWeight: 500 }}>
+          {modelo.resumen}
+        </p>
+        <p style={{ marginTop: 8, fontSize: 11, color: "var(--text-secondary)", lineHeight: 1.5 }}>
+          {modelo.nota}
+        </p>
       </div>
 
       {/* Tabla de desempeño */}
@@ -82,15 +87,17 @@ export default function ModeloTab() {
         </p>
       </div>
 
-      {/* Explicación en lenguaje sencillo */}
+      {/* Detalles técnicos desplegables */}
       <div className="panel-section">
-        <div className="panel-section-title">FOM Y KAPPA DE SIMULACIÓN</div>
-        <p style={{ fontSize: 11, color: "var(--text-primary)", lineHeight: 1.6 }}>
-          {modelo.explicacion.fom}
-        </p>
-        <p style={{ marginTop: 8, fontSize: 11, color: "var(--text-primary)", lineHeight: 1.6 }}>
-          {modelo.explicacion.kappa}
-        </p>
+        <details className="tech-details">
+          <summary>Detalles técnicos</summary>
+          <div className="tech-details-body">
+            <p><strong>FoM (Figure of Merit)</strong></p>
+            <p>{modelo.explicacion.fom}</p>
+            <p style={{ marginTop: 8 }}><strong>Kappa de simulación</strong></p>
+            <p>{modelo.explicacion.kappa}</p>
+          </div>
+        </details>
       </div>
 
       {/* Factores del modelo — HU-02 */}

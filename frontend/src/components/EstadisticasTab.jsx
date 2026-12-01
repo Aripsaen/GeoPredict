@@ -115,13 +115,18 @@ export default function EstadisticasTab({ zona: zonaTopbar }) {
           <div style={{ padding: "5px 8px", border: "1px solid var(--border)", borderRadius: 7, fontSize: 11, background: "#f8fbfc", color: "var(--text-secondary)" }}>
             {ZONA_OPTS.find((o) => o.value === zonaFiltro)?.label ?? "Toda el área"}
           </div>
-          <span className="approx-note">Cambiar zona en la barra superior · * Límites aproximados</span>
+          <span className="approx-note">Cambiar zona en la barra superior</span>
         </div>
       </div>
 
       {/* HU-03: Superficie por año */}
       <div className="panel-section">
         <div className="panel-section-title">SUPERFICIE ACUÍCOLA POR AÑO</div>
+        {zonaFiltro === "total" && (
+          <p style={{ fontSize: 9, color: "var(--text-muted)", marginBottom: 6 }}>
+            * El total incluye zonas fuera de los 4 cantones seleccionables.
+          </p>
+        )}
         <table className="data-table">
           <thead>
             <tr>
