@@ -54,10 +54,12 @@ export default function MapView({
     if (!mapElRef.current || mapRef.current) return;
 
     const map = L.map(mapElRef.current, { zoomControl: true });
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "© OpenStreetMap contributors",
-      maxZoom: 18,
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions">CARTO</a>',
+      subdomains: "abcd",
+      maxZoom: 19,
     }).addTo(map);
+    map.attributionControl.setPrefix(false);
 
     map.setView([-2.45, -79.95], 9);
     mapRef.current = map;
@@ -86,9 +88,12 @@ export default function MapView({
     if (!map2ElRef.current || map2Ref.current) return;
 
     const map2 = L.map(map2ElRef.current, { zoomControl: false });
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "© OpenStreetMap contributors",
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions">CARTO</a>',
+      subdomains: "abcd",
+      maxZoom: 19,
     }).addTo(map2);
+    map2.attributionControl.setPrefix(false);
 
     if (mapRef.current) {
       map2.setView(mapRef.current.getCenter(), mapRef.current.getZoom());

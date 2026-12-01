@@ -111,10 +111,11 @@ export default function EstadisticasTab({ zona: zonaTopbar }) {
       {/* Filtro de zona (sigue al selector de la barra superior) */}
       <div className="panel-filters">
         <div className="filter-group">
-          <label>Zona</label>
-          <div style={{ padding: "5px 8px", border: "1px solid var(--border)", borderRadius: 7, fontSize: 11, background: "#f8fbfc", color: "var(--text-secondary)" }}>
-            {ZONA_OPTS.find((o) => o.value === zonaFiltro)?.label ?? "Toda el área"}
-          </div>
+          <span style={{ fontSize: 11, color: "var(--text-secondary)" }}>
+            Mostrando: <strong style={{ color: "var(--text-primary)" }}>
+              {ZONA_OPTS.find((o) => o.value === zonaFiltro)?.label ?? "Toda el área"}
+            </strong>
+          </span>
           <span className="approx-note">Cambiar zona en la barra superior</span>
         </div>
       </div>
