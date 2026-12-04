@@ -1,0 +1,134 @@
+[
+  {
+    "id": "puna",
+    "nombre": "Puná",
+    "tipo": "parroquia",
+    "canton": "Guayaquil",
+    "enAreaEstudio": true,
+    "limitesAproximados": false,
+    "centroide": [
+      -2.66038,
+      -80.00519
+    ],
+    "bbox": [
+      [
+        -3.04149,
+        -80.27447
+      ],
+      [
+        -2.25435,
+        -79.71992
+      ]
+    ],
+    "gadm": {
+      "layer": 3,
+      "field": "NAME_3",
+      "value": "Puna"
+    },
+    "nota": "Incluye las islas del estuario que pertenecen a la parroquia"
+  },
+  {
+    "id": "naranjal",
+    "nombre": "Naranjal",
+    "tipo": "cantón",
+    "canton": "Naranjal",
+    "enAreaEstudio": true,
+    "limitesAproximados": false,
+    "centroide": [
+      -2.56902,
+      -79.62303
+    ],
+    "bbox": [
+      [
+        -2.82375,
+        -79.80557
+      ],
+      [
+        -2.29714,
+        -79.37919
+      ]
+    ],
+    "gadm": {
+      "layer": 2,
+      "field": "NAME_2",
+      "value": "Naranjal"
+    }
+  },
+  {
+    "id": "yaguachi",
+    "nombre": "Yaguachi",
+    "tipo": "cantón",
+    "canton": "San Jacinto de Yaguachi",
+    "enAreaEstudio": true,
+    "limitesAproximados": false,
+    "centroide": [
+      -2.14997,
+      -79.67799
+    ],
+    "bbox": [
+      [
+        -2.33786,
+        -79.82015
+      ],
+      [
+        -1.9392,
+        -79.51115
+      ]
+    ],
+    "gadm": {
+      "layer": 2,
+      "field": "NAME_2",
+      "value": "San Jacinto de Yaguachi"
+    }
+  },
+  {
+    "id": "duran",
+    "nombre": "Durán",
+    "tipo": "cantón",
+    "canton": "Durán",
+    "enAreaEstudio": true,
+    "limitesAproximados": false,
+    "centroide": [
+      -2.22918,
+      -79.78936
+    ],
+    "bbox": [
+      [
+        -2.33964,
+        -79.88208
+      ],
+      [
+        -2.08658,
+        -79.6791
+      ]
+    ],
+    "gadm": {
+      "layer": 2,
+      "field": "NAME_2",
+      "value": "Durán"
+    }
+  },
+  {
+    "id": "playas",
+    "nombre": "Playas",
+    "tipo": "cantón",
+    "canton": "Playas",
+    "enAreaEstudio": false,
+    "limitesAproximados": true,
+    "centroide": [
+      -2.63,
+      -80.4
+    ],
+    "bbox": [
+      [
+        -2.72,
+        -80.52
+      ],
+      [
+        -2.52,
+        -80.25
+      ]
+    ],
+    "motivoFueraDeArea": "Esta zona está fuera del área de estudio del proyecto."
+  }
+]

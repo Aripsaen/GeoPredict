@@ -1,0 +1,470 @@
+[
+  {
+    "periodo": "2015-2016",
+    "ganancia_ha": 2707.6,
+    "perdida_ha": 699.8,
+    "clases": {
+      "bosque": 382.0,
+      "formacionNatural": 0.0,
+      "agua": 2.6,
+      "manglar": 13.0,
+      "agricultura": 684.7,
+      "sinVegetacion": 1625.3
+    },
+    "zonas": {
+      "puna": {
+        "bosque": 160.7,
+        "formacionNatural": 0.0,
+        "agua": 2.5,
+        "manglar": 10.6,
+        "agricultura": 218.8,
+        "sinVegetacion": 783.3,
+        "total": 1175.9
+      },
+      "naranjal": {
+        "bosque": 140.5,
+        "formacionNatural": 0.0,
+        "agua": 0.0,
+        "manglar": 2.3,
+        "agricultura": 205.4,
+        "sinVegetacion": 550.7,
+        "total": 898.9
+      },
+      "yaguachi": {
+        "bosque": 0.0,
+        "formacionNatural": 0.0,
+        "agua": 0.0,
+        "manglar": 0.0,
+        "agricultura": 0.0,
+        "sinVegetacion": 0.0,
+        "total": 0.0
+      },
+      "duran": {
+        "bosque": 39.8,
+        "formacionNatural": 0.0,
+        "agua": 0.1,
+        "manglar": 0.0,
+        "agricultura": 249.1,
+        "sinVegetacion": 178.6,
+        "total": 467.6
+      }
+    },
+    "esEjemplo": false
+  },
+  {
+    "periodo": "2016-2017",
+    "ganancia_ha": 3682.3,
+    "perdida_ha": 613.8,
+    "clases": {
+      "bosque": 692.9,
+      "formacionNatural": 0.0,
+      "agua": 4.0,
+      "manglar": 78.4,
+      "agricultura": 1649.2,
+      "sinVegetacion": 1257.8
+    },
+    "zonas": {
+      "puna": {
+        "bosque": 314.2,
+        "formacionNatural": 0.0,
+        "agua": 4.0,
+        "manglar": 62.5,
+        "agricultura": 387.0,
+        "sinVegetacion": 632.5,
+        "total": 1400.2
+      },
+      "naranjal": {
+        "bosque": 209.5,
+        "formacionNatural": 0.0,
+        "agua": 0.0,
+        "manglar": 15.8,
+        "agricultura": 550.5,
+        "sinVegetacion": 434.6,
+        "total": 1210.4
+      },
+      "yaguachi": {
+        "bosque": 0.0,
+        "formacionNatural": 0.0,
+        "agua": 0.0,
+        "manglar": 0.0,
+        "agricultura": 1.3,
+        "sinVegetacion": 0.0,
+        "total": 1.3
+      },
+      "duran": {
+        "bosque": 135.1,
+        "formacionNatural": 0.0,
+        "agua": 0.0,
+        "manglar": 0.0,
+        "agricultura": 656.3,
+        "sinVegetacion": 114.8,
+        "total": 906.2
+      }
+    },
+    "esEjemplo": false
+  },
+  {
+    "periodo": "2017-2018",
+    "ganancia_ha": 2936.6,
+    "perdida_ha": 1319.9,
+    "clases": {
+      "bosque": 273.8,
+      "formacionNatural": 0.0,
+      "agua": 3.3,
+      "manglar": 25.9,
+      "agricultura": 1507.6,
+      "sinVegetacion": 1126.0
+    },
+    "zonas": {
+      "puna": {
+        "bosque": 115.1,
+        "formacionNatural": 0.0,
+        "agua": 3.2,
+        "manglar": 21.8,
+        "agricultura": 223.7,
+        "sinVegetacion": 560.2,
+        "total": 924.0
+      },
+      "naranjal": {
+        "bosque": 92.1,
+        "formacionNatural": 0.0,
+        "agua": 0.0,
+        "manglar": 3.8,
+        "agricultura": 584.6,
+        "sinVegetacion": 253.0,
+        "total": 933.5
+      },
+      "yaguachi": {
+        "bosque": 0.0,
+        "formacionNatural": 0.0,
+        "agua": 0.0,
+        "manglar": 0.0,
+        "agricultura": 0.0,
+        "sinVegetacion": 0.0,
+        "total": 0.0
+      },
+      "duran": {
+        "bosque": 35.6,
+        "formacionNatural": 0.0,
+        "agua": 0.0,
+        "manglar": 0.0,
+        "agricultura": 656.1,
+        "sinVegetacion": 270.7,
+        "total": 962.4
+      }
+    },
+    "esEjemplo": false
+  },
+  {
+    "periodo": "2018-2019",
+    "ganancia_ha": 3603.0,
+    "perdida_ha": 1144.4,
+    "clases": {
+      "bosque": 526.0,
+      "formacionNatural": 0.0,
+      "agua": 0.8,
+      "manglar": 10.5,
+      "agricultura": 1506.0,
+      "sinVegetacion": 1559.7
+    },
+    "zonas": {
+      "puna": {
+        "bosque": 73.3,
+        "formacionNatural": 0.0,
+        "agua": 0.8,
+        "manglar": 8.6,
+        "agricultura": 31.5,
+        "sinVegetacion": 558.9,
+        "total": 673.1
+      },
+      "naranjal": {
+        "bosque": 268.9,
+        "formacionNatural": 0.0,
+        "agua": 0.0,
+        "manglar": 1.2,
+        "agricultura": 311.0,
+        "sinVegetacion": 430.1,
+        "total": 1011.2
+      },
+      "yaguachi": {
+        "bosque": 0.0,
+        "formacionNatural": 0.0,
+        "agua": 0.0,
+        "manglar": 0.0,
+        "agricultura": 303.5,
+        "sinVegetacion": 0.0,
+        "total": 303.5
+      },
+      "duran": {
+        "bosque": 166.3,
+        "formacionNatural": 0.0,
+        "agua": 0.0,
+        "manglar": 0.5,
+        "agricultura": 808.0,
+        "sinVegetacion": 530.7,
+        "total": 1505.5
+      }
+    },
+    "esEjemplo": false
+  },
+  {
+    "periodo": "2019-2020",
+    "ganancia_ha": 5342.6,
+    "perdida_ha": 1067.3,
+    "clases": {
+      "bosque": 647.1,
+      "formacionNatural": 1.0,
+      "agua": 2.0,
+      "manglar": 36.7,
+      "agricultura": 2945.7,
+      "sinVegetacion": 1710.1
+    },
+    "zonas": {
+      "puna": {
+        "bosque": 176.0,
+        "formacionNatural": 1.0,
+        "agua": 2.0,
+        "manglar": 28.8,
+        "agricultura": 468.7,
+        "sinVegetacion": 678.1,
+        "total": 1354.6
+      },
+      "naranjal": {
+        "bosque": 317.7,
+        "formacionNatural": 0.0,
+        "agua": 0.0,
+        "manglar": 8.0,
+        "agricultura": 590.2,
+        "sinVegetacion": 474.3,
+        "total": 1390.2
+      },
+      "yaguachi": {
+        "bosque": 0.0,
+        "formacionNatural": 0.0,
+        "agua": 0.0,
+        "manglar": 0.0,
+        "agricultura": 1030.8,
+        "sinVegetacion": 0.0,
+        "total": 1030.8
+      },
+      "duran": {
+        "bosque": 112.3,
+        "formacionNatural": 0.0,
+        "agua": 0.0,
+        "manglar": 0.0,
+        "agricultura": 789.1,
+        "sinVegetacion": 432.9,
+        "total": 1334.3
+      }
+    },
+    "esEjemplo": false
+  },
+  {
+    "periodo": "2020-2021",
+    "ganancia_ha": 3030.9,
+    "perdida_ha": 1125.6,
+    "clases": {
+      "bosque": 808.8,
+      "formacionNatural": 2.4,
+      "agua": 1.3,
+      "manglar": 28.8,
+      "agricultura": 1231.4,
+      "sinVegetacion": 958.2
+    },
+    "zonas": {
+      "puna": {
+        "bosque": 235.4,
+        "formacionNatural": 2.4,
+        "agua": 1.0,
+        "manglar": 24.5,
+        "agricultura": 401.6,
+        "sinVegetacion": 437.3,
+        "total": 1102.2
+      },
+      "naranjal": {
+        "bosque": 457.7,
+        "formacionNatural": 0.0,
+        "agua": 0.1,
+        "manglar": 4.3,
+        "agricultura": 225.9,
+        "sinVegetacion": 162.2,
+        "total": 850.2
+      },
+      "yaguachi": {
+        "bosque": 0.0,
+        "formacionNatural": 0.0,
+        "agua": 0.0,
+        "manglar": 0.0,
+        "agricultura": 402.1,
+        "sinVegetacion": 0.0,
+        "total": 402.1
+      },
+      "duran": {
+        "bosque": 59.6,
+        "formacionNatural": 0.0,
+        "agua": 0.3,
+        "manglar": 0.0,
+        "agricultura": 194.0,
+        "sinVegetacion": 330.6,
+        "total": 584.5
+      }
+    },
+    "esEjemplo": false
+  },
+  {
+    "periodo": "2021-2022",
+    "ganancia_ha": 2426.0,
+    "perdida_ha": 1321.1,
+    "clases": {
+      "bosque": 603.8,
+      "formacionNatural": 0.0,
+      "agua": 0.7,
+      "manglar": 17.2,
+      "agricultura": 1185.0,
+      "sinVegetacion": 619.3
+    },
+    "zonas": {
+      "puna": {
+        "bosque": 194.0,
+        "formacionNatural": 0.0,
+        "agua": 0.6,
+        "manglar": 13.2,
+        "agricultura": 26.8,
+        "sinVegetacion": 229.7,
+        "total": 464.3
+      },
+      "naranjal": {
+        "bosque": 292.8,
+        "formacionNatural": 0.0,
+        "agua": 0.1,
+        "manglar": 3.7,
+        "agricultura": 215.9,
+        "sinVegetacion": 210.1,
+        "total": 722.6
+      },
+      "yaguachi": {
+        "bosque": 0.0,
+        "formacionNatural": 0.0,
+        "agua": 0.0,
+        "manglar": 0.0,
+        "agricultura": 683.8,
+        "sinVegetacion": 0.0,
+        "total": 683.8
+      },
+      "duran": {
+        "bosque": 98.2,
+        "formacionNatural": 0.0,
+        "agua": 0.0,
+        "manglar": 0.0,
+        "agricultura": 203.9,
+        "sinVegetacion": 163.5,
+        "total": 465.6
+      }
+    },
+    "esEjemplo": false
+  },
+  {
+    "periodo": "2022-2023",
+    "ganancia_ha": 2341.6,
+    "perdida_ha": 2859.0,
+    "clases": {
+      "bosque": 611.0,
+      "formacionNatural": 39.0,
+      "agua": 2.7,
+      "manglar": 14.9,
+      "agricultura": 958.5,
+      "sinVegetacion": 715.5
+    },
+    "zonas": {
+      "puna": {
+        "bosque": 219.8,
+        "formacionNatural": 37.7,
+        "agua": 2.7,
+        "manglar": 12.9,
+        "agricultura": 57.0,
+        "sinVegetacion": 327.2,
+        "total": 657.3
+      },
+      "naranjal": {
+        "bosque": 209.0,
+        "formacionNatural": 1.3,
+        "agua": 0.0,
+        "manglar": 0.7,
+        "agricultura": 105.6,
+        "sinVegetacion": 215.7,
+        "total": 532.3
+      },
+      "yaguachi": {
+        "bosque": 0.0,
+        "formacionNatural": 0.0,
+        "agua": 0.0,
+        "manglar": 0.0,
+        "agricultura": 625.9,
+        "sinVegetacion": 0.0,
+        "total": 625.9
+      },
+      "duran": {
+        "bosque": 110.0,
+        "formacionNatural": 0.0,
+        "agua": 0.0,
+        "manglar": 0.8,
+        "agricultura": 158.8,
+        "sinVegetacion": 159.8,
+        "total": 429.4
+      }
+    },
+    "esEjemplo": false
+  },
+  {
+    "periodo": "2023-2024",
+    "ganancia_ha": 1202.1,
+    "perdida_ha": 7310.9,
+    "clases": {
+      "bosque": 328.1,
+      "formacionNatural": 0.0,
+      "agua": 3.0,
+      "manglar": 8.8,
+      "agricultura": 530.1,
+      "sinVegetacion": 332.1
+    },
+    "zonas": {
+      "puna": {
+        "bosque": 84.3,
+        "formacionNatural": 0.0,
+        "agua": 2.9,
+        "manglar": 7.6,
+        "agricultura": 13.0,
+        "sinVegetacion": 242.4,
+        "total": 350.2
+      },
+      "naranjal": {
+        "bosque": 187.0,
+        "formacionNatural": 0.0,
+        "agua": 0.1,
+        "manglar": 0.8,
+        "agricultura": 187.4,
+        "sinVegetacion": 49.5,
+        "total": 424.8
+      },
+      "yaguachi": {
+        "bosque": 0.0,
+        "formacionNatural": 0.0,
+        "agua": 0.0,
+        "manglar": 0.0,
+        "agricultura": 245.7,
+        "sinVegetacion": 0.0,
+        "total": 245.7
+      },
+      "duran": {
+        "bosque": 22.0,
+        "formacionNatural": 0.0,
+        "agua": 0.1,
+        "manglar": 0.1,
+        "agricultura": 63.3,
+        "sinVegetacion": 29.1,
+        "total": 114.6
+      }
+    },
+    "esEjemplo": false
+  }
+]
