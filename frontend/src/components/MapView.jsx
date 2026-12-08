@@ -11,6 +11,14 @@ function yearsHistoric(capasMeta) {
   return Object.keys(capasMeta).filter((k) => /^\d{4}$/.test(k)).map(Number).sort();
 }
 
+function addEsriBasemap(map) {
+  L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    { attribution: "Tiles &copy; Esri", maxZoom: 18, maxNativeZoom: 16 },
+  ).addTo(map);
+  map.attributionControl.setPrefix(false);
+}
+
 export default function MapView({
   modo,
   capasMeta,
@@ -53,12 +61,7 @@ export default function MapView({
     if (!mapElRef.current || mapRef.current) return;
 
     const map = L.map(mapElRef.current, { zoomControl: true });
-    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
-      attribution: "Tiles &copy; Esri",
-      maxZoom: 18,
-      maxNativeZoom: 16,
-    }).addTo(map);
-    map.attributionControl.setPrefix(false);
+    addEsriBasemap(map);
 
     map.setView([-2.45, -79.95], 9);
     mapRef.current = map;
@@ -87,12 +90,7 @@ export default function MapView({
     if (!map2ElRef.current || map2Ref.current) return;
 
     const map2 = L.map(map2ElRef.current, { zoomControl: false });
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions">CARTO</a>',
-      subdomains: "abcd",
-      maxZoom: 19,
-    }).addTo(map2);
-    map2.attributionControl.setPrefix(false);
+    addEsriBasemap(map2);
 
     if (mapRef.current) {
       map2.setView(mapRef.current.getCenter(), mapRef.current.getZoom());
@@ -102,6 +100,12 @@ export default function MapView({
     }
 
     map2Ref.current = map2;
+
+    // Recalcular dimensiones tras el cambio de layout CSS
+    setTimeout(() => {
+      mapRef.current?.invalidateSize();
+      map2.invalidateSize();
+    }, 50);
 
     function syncToMap2() {
       if (!mapRef.current || !map2Ref.current) return;
@@ -118,6 +122,14 @@ export default function MapView({
         map2.off("moveend", syncToMap1);
       }
     };
+  }, [comparar]);
+
+  // Recalcular tamaño de mapa 1 cuando vuelve a "Una vista"
+  useEffect(() => {
+    if (!comparar) {
+      const timer = setTimeout(() => { mapRef.current?.invalidateSize(); }, 50);
+      return () => clearTimeout(timer);
+    }
   }, [comparar]);
 
   // ── Actualizar overlay de cobertura (mapa 1) ───────────────────────────────
@@ -397,21 +409,17 @@ export default function MapView({
         </button>
       </div>
 
-      {/* Mapa */}
-      {comparar && modo === "historico" ? (
-        <div className="dual-map">
-          <div className="dual-map-pane">
-            <div ref={mapElRef} style={{ width: "100%", height: "100%" }} />
-            <div className="dual-map-label">{anio}</div>
-          </div>
-          <div className="dual-map-pane">
-            <div ref={map2ElRef} style={{ width: "100%", height: "100%" }} />
-            <div className="dual-map-label">{anioComp}</div>
-          </div>
+      {/* Mapa — ambos contenedores siempre en el DOM; .comparing activa el split */}
+      <div className={`dual-map${comparar && modo === "historico" ? " comparing" : ""}`}>
+        <div className="dual-map-pane">
+          <div ref={mapElRef} style={{ width: "100%", height: "100%" }} />
+          {comparar && modo === "historico" && <div className="dual-map-label">{anio}</div>}
         </div>
-      ) : (
-        <div ref={mapElRef} id="map" style={{ width: "100%", height: "100%" }} />
-      )}
+        <div className="dual-map-pane">
+          <div ref={map2ElRef} style={{ width: "100%", height: "100%" }} />
+          {comparar && modo === "historico" && <div className="dual-map-label">{anioComp}</div>}
+        </div>
+      </div>
 
       {/* Popup de clic */}
       <ClickPopup info={clickInfo} onClose={() => setClickInfo(null)} />

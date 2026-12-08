@@ -227,18 +227,18 @@
     "esPrediccion": true,
     "esEjemplo": true,
     "acuicultura_ha": {
-      "puna": 33061.8,
-      "naranjal": 11638.1,
-      "yaguachi": 3097.0,
-      "duran": 6465.3,
+      "puna": 33186.1,
+      "naranjal": 11577.4,
+      "yaguachi": 3058.4,
+      "duran": 6445.2,
       "total": 59437.0
     },
     "todasClases": {},
     "ganancia_ha": {
-      "puna": 539.6,
-      "naranjal": 296.2,
-      "yaguachi": 95.0,
-      "duran": 167.5,
+      "puna": 663.9,
+      "naranjal": 235.5,
+      "yaguachi": 56.4,
+      "duran": 147.4,
       "total": 1200.0
     },
     "perdida_ha": {

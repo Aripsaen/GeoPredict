@@ -869,16 +869,28 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 ══════════════════════════════════════════════════════════ */
 .dual-map {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   height: 100%;
+  min-width: 0;
+}
+
+.dual-map.comparing {
+  grid-template-columns: 1fr 1fr;
 }
 
 .dual-map-pane {
   position: relative;
   height: 100%;
+  min-width: 0;
+  overflow: hidden;
 }
 
-.dual-map-pane + .dual-map-pane {
+.dual-map-pane:nth-child(2) {
+  display: none;
+}
+
+.dual-map.comparing .dual-map-pane:nth-child(2) {
+  display: block;
   border-left: 2px solid var(--border);
 }
 
