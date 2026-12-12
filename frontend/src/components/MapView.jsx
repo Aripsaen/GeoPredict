@@ -32,6 +32,8 @@ export default function MapView({
   umbralProb,
   tabActiva,
   setCapasVis,
+  zoomRequest,
+  onZoomDone,
 }) {
   const mapRef      = useRef(null);
   const mapElRef    = useRef(null);
@@ -131,6 +133,13 @@ export default function MapView({
       return () => clearTimeout(timer);
     }
   }, [comparar]);
+
+  // Zoom a zona solicitado desde EstadisticasTab → App → MapView
+  useEffect(() => {
+    if (!zoomRequest || !mapRef.current) return;
+    mapRef.current.fitBounds(zoomRequest, { maxZoom: 11, padding: [20, 20] });
+    onZoomDone?.();
+  }, [zoomRequest]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Actualizar overlay de cobertura (mapa 1) ───────────────────────────────
   useEffect(() => {
@@ -288,9 +297,10 @@ export default function MapView({
       const row = Math.floor(i / meta.nCol);
       const col = i % meta.nCol;
       const px  = (row * meta.nCol + col) * 4;
-      img.data[px]     = 230;
-      img.data[px + 1] = Math.round(200 * (1 - Math.min(prob / 0.5, 1)));
-      img.data[px + 2] = 0;
+      const t = Math.min(prob / 0.6, 1);
+      img.data[px]     = Math.round(222 - t * (222 - 8));    // #deebf7 → #08519c
+      img.data[px + 1] = Math.round(235 - t * (235 - 81));
+      img.data[px + 2] = Math.round(247 - t * (247 - 156));
       img.data[px + 3] = alpha;
     }
     ctx.putImageData(img, 0, 0);

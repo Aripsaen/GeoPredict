@@ -19,6 +19,7 @@ export default function SidePanel({
   setDistanciaMax,
   umbralProb,
   setUmbralProb,
+  onVerEnMapa,
 }) {
   return (
     <aside className="side-panel">
@@ -37,7 +38,7 @@ export default function SidePanel({
       </nav>
 
       <div className="panel-content" role="tabpanel">
-        {tabActiva === "estadisticas" && <EstadisticasTab zona={zona} />}
+        {tabActiva === "estadisticas" && <EstadisticasTab zona={zona} zonas={zonas} onVerEnMapa={onVerEnMapa} />}
         {tabActiva === "vigilancia"   && (
           <VigilanciaTab
             capasVis={capasVis}

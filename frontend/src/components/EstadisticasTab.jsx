@@ -50,7 +50,7 @@ function fmtCambio(n) {
   return `${s}${fmt(n)} ha`;
 }
 
-export default function EstadisticasTab({ zona: zonaTopbar }) {
+export default function EstadisticasTab({ zona: zonaTopbar, zonas, onVerEnMapa }) {
   const [superficie, setSuperficie]     = useState([]);
   const [conversiones, setConversiones] = useState([]);
   const [periodoFiltro, setPeriodo]     = useState("todos");
@@ -157,21 +157,7 @@ export default function EstadisticasTab({ zona: zonaTopbar }) {
                 </td>
                 <td><strong>{fmt(f.ha)}</strong></td>
                 <td>
-                  {f.esPrediccion && f.ganancia != null ? (
-                    <div style={{ display: "flex", flexDirection: "column", gap: 1 }}>
-                      <span className="change-positive" style={{ fontSize: 10 }}>
-                        +{fmt(f.ganancia)} ha nuevas (pred.)
-                      </span>
-                      <span className="change-negative" style={{ fontSize: 10 }}>
-                        −{fmt(f.perdida)} ha abandono (est.)
-                      </span>
-                      {f.diff !== null && (
-                        <span style={{ fontSize: 9, color: "var(--text-muted)" }}>
-                          Neto: {fmtCambio(f.diff)}
-                        </span>
-                      )}
-                    </div>
-                  ) : f.diff !== null ? (
+                  {f.diff !== null ? (
                     <span className={f.diff > 0 ? "change-positive" : "change-negative"}>
                       {fmtCambio(f.diff)}
                     </span>
@@ -184,6 +170,46 @@ export default function EstadisticasTab({ zona: zonaTopbar }) {
             ))}
           </tbody>
         </table>
+        {/* Recuadro desglose predicción 2026 */}
+        {(() => {
+          const pf = filasSup.find((f) => f.esPrediccion && f.ganancia != null);
+          if (!pf) return null;
+          return (
+            <div className="pred-breakdown-box">
+              <div className="pred-breakdown-badges">
+                <ExampleBadge texto="predicción" />
+                <ExampleBadge texto="ejemplo" />
+              </div>
+              <div>
+                <span className="change-positive">+{fmt(pf.ganancia)} ha nuevas (predichas)</span>
+                {" · "}
+                <span className="change-negative">−{fmt(pf.perdida)} ha abandonadas (estimado)</span>
+                {" · "}
+                <span style={{ color: "var(--text-muted)" }}>Neto {fmtCambio(pf.diff)}</span>
+              </div>
+              {onVerEnMapa && (
+                <button
+                  className="btn-ver-mapa"
+                  onClick={() => {
+                    let targetId;
+                    if (zonaFiltro === "total") {
+                      const perZona = Object.fromEntries(
+                        Object.entries(pf.ganancia_ha ?? {}).filter(([k]) => k !== "total")
+                      );
+                      targetId = Object.entries(perZona).sort(([, a], [, b]) => b - a)[0]?.[0];
+                    } else {
+                      targetId = zonaFiltro;
+                    }
+                    const z = zonas?.find((z) => z.id === targetId);
+                    if (z) onVerEnMapa(z.bbox);
+                  }}
+                >
+                  Ver en el mapa →
+                </button>
+              )}
+            </div>
+          );
+        })()}
       </div>
 
       {/* HU-04: Coberturas convertidas */}

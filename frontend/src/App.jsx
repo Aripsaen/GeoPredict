@@ -22,6 +22,7 @@ export default function App() {
   const [capasVis,      setCapasVis]      = useState({ manglar: false, areasProtegidas: false, aptitud: false });
   const [distanciaMax,  setDistanciaMax]  = useState(500);
   const [umbralProb,    setUmbralProb]    = useState(0.2);
+  const [zoomRequest,   setZoomRequest]   = useState(null);
 
   const mapRef = useRef(null);  // referencia al div del mapa para exportar
 
@@ -186,6 +187,8 @@ export default function App() {
           umbralProb={umbralProb}
           tabActiva={tabActiva}
           setCapasVis={setCapasVis}
+          zoomRequest={zoomRequest}
+          onZoomDone={() => setZoomRequest(null)}
         />
 
         <SidePanel
@@ -199,6 +202,7 @@ export default function App() {
           setDistanciaMax={setDistanciaMax}
           umbralProb={umbralProb}
           setUmbralProb={setUmbralProb}
+          onVerEnMapa={setZoomRequest}
         />
       </div>
 

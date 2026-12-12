@@ -896,7 +896,7 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 
 .dual-map-label {
   position: absolute;
-  top: 8px;
+  bottom: 8px;
   left: 8px;
   z-index: 400;
   padding: 3px 10px;
@@ -924,6 +924,43 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 }
 
 .footer strong { color: var(--text-secondary); margin-right: 6px; }
+
+/* ══════════════════════════════════════════════════════════
+   Recuadro desglose predicción 2026
+══════════════════════════════════════════════════════════ */
+.pred-breakdown-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: rgba(124, 63, 160, 0.06);
+  border: 1px solid rgba(124, 63, 160, 0.22);
+  border-radius: 8px;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.pred-breakdown-badges {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 5px;
+}
+
+.btn-ver-mapa {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 4px 11px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: 0.01em;
+}
+
+.btn-ver-mapa:hover {
+  opacity: 0.85;
+}
 
 /* ══════════════════════════════════════════════════════════
    Scrollbar

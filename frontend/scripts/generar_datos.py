@@ -362,6 +362,15 @@ print(f"  Conectividad: {len(touching)}/{n_comp} componentes tocan acuicultura (
 pred_pooled = maxpool_bool(pred_mask, PRED_SCALE)
 h_p, w_p = pred_pooled.shape
 rgba_pred = np.zeros((h_p, w_p, 4), dtype=np.uint8)
+
+# Borde oscuro (#4a1f66) alrededor de cada mancha para visibilidad al alejar
+border_struct = np.ones((3, 3), dtype=bool)
+pred_border = ndimage.binary_dilation(pred_pooled, structure=border_struct) & ~pred_pooled
+rgba_pred[pred_border, 0] = 74
+rgba_pred[pred_border, 1] = 31
+rgba_pred[pred_border, 2] = 102
+rgba_pred[pred_border, 3] = 220
+
 rgba_pred[pred_pooled, 0] = PURPLE[0]
 rgba_pred[pred_pooled, 1] = PURPLE[1]
 rgba_pred[pred_pooled, 2] = PURPLE[2]

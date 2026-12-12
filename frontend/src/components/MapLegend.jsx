@@ -16,7 +16,7 @@ const APTITUD_SECTION = (
     <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
       <div style={{
         width: 60, height: 10, borderRadius: 2,
-        background: "linear-gradient(to right, rgba(230,200,0,0.3), rgba(230,100,0,0.7), rgba(230,0,0,0.9))",
+        background: "linear-gradient(to right, rgba(222,235,247,0.5), rgba(49,130,189,0.7), rgba(8,81,156,0.9))",
       }} aria-hidden="true" />
       <span style={{ fontSize: 9, color: "var(--text-secondary)" }}>baja → alta</span>
     </div>
